@@ -1128,7 +1128,7 @@ func (data *BGPIPv4UnicastVRFNeighbor) addDeletedItemsXML(ctx context.Context, s
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
 	}
 	if !state.PasswordType.IsNull() && data.PasswordType.IsNull() {
-		if helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
+		if state.Password.IsNull() || helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password/enctype")
 		} else {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
@@ -1260,7 +1260,11 @@ func (data *BGPIPv4UnicastVRFNeighbor) addDeletePathsXML(ctx context.Context, bo
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/password")
 	}
 	if !data.PasswordType.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/password")
+		if data.Password.IsNull() {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/password/enctype")
+		} else {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/password")
+		}
 	}
 	if !data.LogNeighborChangesDisable.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/log-neighbor-changes/disable")

@@ -196,6 +196,12 @@ func (r *Dot1xResource) Configure(_ context.Context, req resource.ConfigureReque
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyDot1x = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"credentials": {Keys: []string{"profile_name"}, Fields: []string{"password"}}}}
+
+func (r *Dot1xResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyDot1x.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -213,6 +219,12 @@ func (r *Dot1xResource) Create(ctx context.Context, req resource.CreateRequest, 
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyDot1x.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -247,6 +259,10 @@ func (r *Dot1xResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -322,6 +338,11 @@ func (r *Dot1xResource) Read(ctx context.Context, req resource.ReadRequest, resp
 func (r *Dot1xResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config Dot1x
 
+	owners := writeOnlyDot1x.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -339,9 +360,12 @@ func (r *Dot1xResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -373,6 +397,10 @@ func (r *Dot1xResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -381,6 +409,11 @@ func (r *Dot1xResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 func (r *Dot1xResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state Dot1x
+
+	writeOnlyDot1x.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -459,6 +492,8 @@ func (r *Dot1xResource) ImportState(ctx context.Context, req resource.ImportStat
 	// construct path for 'id' attribute
 	var state Dot1x
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

@@ -263,6 +263,12 @@ func (r *InterfaceOSPFResource) Configure(_ context.Context, req resource.Config
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyInterfaceOSPF = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"message_digest_keys": {Keys: []string{"id"}, Fields: []string{"md5_auth_key"}}}}
+
+func (r *InterfaceOSPFResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyInterfaceOSPF.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -280,6 +286,12 @@ func (r *InterfaceOSPFResource) Create(ctx context.Context, req resource.CreateR
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyInterfaceOSPF.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -314,6 +326,10 @@ func (r *InterfaceOSPFResource) Create(ctx context.Context, req resource.CreateR
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -389,6 +405,11 @@ func (r *InterfaceOSPFResource) Read(ctx context.Context, req resource.ReadReque
 func (r *InterfaceOSPFResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config InterfaceOSPF
 
+	owners := writeOnlyInterfaceOSPF.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -406,9 +427,12 @@ func (r *InterfaceOSPFResource) Update(ctx context.Context, req resource.UpdateR
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -440,6 +464,10 @@ func (r *InterfaceOSPFResource) Update(ctx context.Context, req resource.UpdateR
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -448,6 +476,11 @@ func (r *InterfaceOSPFResource) Update(ctx context.Context, req resource.UpdateR
 
 func (r *InterfaceOSPFResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state InterfaceOSPF
+
+	writeOnlyInterfaceOSPF.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -533,6 +566,8 @@ func (r *InterfaceOSPFResource) ImportState(ctx context.Context, req resource.Im
 		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

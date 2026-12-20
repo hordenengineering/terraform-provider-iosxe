@@ -144,6 +144,12 @@ func (r *TACACSServerResource) Configure(_ context.Context, req resource.Configu
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyTACACSServer = helpers.WriteOnlySchema{Fields: []string{"key"}}
+
+func (r *TACACSServerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyTACACSServer.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -161,6 +167,12 @@ func (r *TACACSServerResource) Create(ctx context.Context, req resource.CreateRe
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyTACACSServer.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -195,6 +207,10 @@ func (r *TACACSServerResource) Create(ctx context.Context, req resource.CreateRe
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -270,6 +286,11 @@ func (r *TACACSServerResource) Read(ctx context.Context, req resource.ReadReques
 func (r *TACACSServerResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config TACACSServer
 
+	owners := writeOnlyTACACSServer.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -287,9 +308,12 @@ func (r *TACACSServerResource) Update(ctx context.Context, req resource.UpdateRe
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -321,6 +345,10 @@ func (r *TACACSServerResource) Update(ctx context.Context, req resource.UpdateRe
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -329,6 +357,11 @@ func (r *TACACSServerResource) Update(ctx context.Context, req resource.UpdateRe
 
 func (r *TACACSServerResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state TACACSServer
+
+	writeOnlyTACACSServer.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -407,6 +440,8 @@ func (r *TACACSServerResource) ImportState(ctx context.Context, req resource.Imp
 	// construct path for 'id' attribute
 	var state TACACSServer
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

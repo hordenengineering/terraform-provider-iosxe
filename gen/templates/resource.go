@@ -420,6 +420,16 @@ func (r *{{camelCase .Name}}Resource) Configure(_ context.Context, req resource.
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+{{- if writeOnlySchema .Attributes}}
+
+var writeOnly{{camelCase .Name}} = helpers.WriteOnlySchema{ {{writeOnlySchema .Attributes}} }
+
+func (r *{{camelCase .Name}}Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnly{{camelCase .Name}}.ModifyPlan(ctx, req, resp)
+}
+
+	{{- end}}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -440,6 +450,15 @@ func (r *{{camelCase .Name}}Resource) Create(ctx context.Context, req resource.C
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnly{{camelCase .Name}}.Create(req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
 
@@ -484,6 +503,13 @@ func (r *{{camelCase .Name}}Resource) Create(ctx context.Context, req resource.C
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	{{- if writeOnlySchema .Attributes}}
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
+	{{- end}}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -616,6 +642,14 @@ func (r *{{camelCase .Name}}Resource) resolveAsnKey(ctx context.Context, device 
 func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config {{camelCase .Name}}
 
+	{{- if writeOnlySchema .Attributes}}
+
+	owners := writeOnly{{camelCase .Name}}.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -633,15 +667,22 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	{{- if hasSensitiveAttr .Attributes}}
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
-	{{- end}}
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	{{- range $parent := .Attributes}}
 	{{- range $list := $parent.SensitiveChildLists $.Attributes}}
-	if !plan.{{toGoName $parent.TfName}}.IsNull() && !plan.{{toGoName $parent.TfName}}.IsUnknown() && !plan.{{toGoName $parent.TfName}}.ValueBool() {
+	if plan.{{toGoName $parent.TfName}}.IsNull() {
+		for _, item := range config.{{toGoName $list.TfName}} {
+			{{- range $list.Attributes}}
+			{{- if and .Sensitive (eq .Type "String")}}
+			if !item.{{toGoName .TfName}}WO.IsNull() {
+				state.{{toGoName $parent.TfName}} = types.BoolNull()
+			}
+			{{- end}}
+			{{- end}}
+		}
+	} else if !plan.{{toGoName $parent.TfName}}.IsUnknown() && !plan.{{toGoName $parent.TfName}}.ValueBool() {
 		for _, item := range config.{{toGoName $list.TfName}} {
 			{{- range $list.Attributes}}
 			{{- if and .Sensitive (eq .Type "String")}}
@@ -654,6 +695,13 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 		}
 	}
 	{{- end}}
+	{{- end}}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
+	}
 	{{- end}}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -754,6 +802,12 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+	{{- if writeOnlySchema .Attributes}}
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
+	{{- end}}
 }
 
 // End of section. //template:end update
@@ -762,6 +816,14 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 
 func (r *{{camelCase .Name}}Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state {{camelCase .Name}}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	writeOnly{{camelCase .Name}}.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -898,6 +960,11 @@ func (r *{{camelCase .Name}}Resource) ImportState(ctx context.Context, req resou
 	}
 	{{- end}}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	{{- if writeOnlySchema .Attributes}}
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
+	{{- end}}
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

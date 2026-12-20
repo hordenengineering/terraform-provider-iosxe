@@ -248,6 +248,16 @@ func (r *{{$bulk}}Resource) Configure(_ context.Context, req resource.ConfigureR
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+{{- if writeOnlySchema .Attributes}}
+
+var writeOnly{{$bulk}} = helpers.WriteOnlySchema{ Children: map[string]helpers.WriteOnlySchema{"items": { {{writeOnlySchema (bulkItemAttributes .)}} }} }
+
+func (r *{{$bulk}}Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnly{{$bulk}}.ModifyPlan(ctx, req, resp)
+}
+
+	{{- end}}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -268,6 +278,15 @@ func (r *{{$bulk}}Resource) Create(ctx context.Context, req resource.CreateReque
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnly{{$bulk}}.Create(req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
 
@@ -299,6 +318,13 @@ func (r *{{$bulk}}Resource) Create(ctx context.Context, req resource.CreateReque
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	{{- if writeOnlySchema .Attributes}}
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
+	{{- end}}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -369,6 +395,14 @@ func (r *{{$bulk}}Resource) Read(ctx context.Context, req resource.ReadRequest, 
 func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config {{$bulk}}
 
+	{{- if writeOnlySchema .Attributes}}
+
+	owners := writeOnly{{$bulk}}.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -386,12 +420,16 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	{{- if hasSensitiveAttr .Attributes}}
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
-	{{- end}}
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
+	}
+	{{- end}}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
 
@@ -424,6 +462,12 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+	{{- if writeOnlySchema .Attributes}}
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
+	{{- end}}
 }
 
 // End of section. //template:end update
@@ -432,6 +476,14 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 
 func (r *{{$bulk}}Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state {{$bulk}}
+
+	{{- if writeOnlySchema .Attributes}}
+
+	writeOnly{{$bulk}}.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	{{- end}}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -522,6 +574,11 @@ func (r *{{$bulk}}Resource) ImportState(ctx context.Context, req resource.Import
 	}
 	{{- end}}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	{{- if writeOnlySchema .Attributes}}
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
+	{{- end}}
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

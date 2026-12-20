@@ -272,7 +272,7 @@ func (data *TACACSServer) addDeletedItemsXML(ctx context.Context, state TACACSSe
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:key")
 	}
 	if !state.Encryption.IsNull() && data.Encryption.IsNull() {
-		if helpers.BodyHasXPath(body, state.getXPath()+"/Cisco-IOS-XE-aaa:key/key") {
+		if state.Key.IsNull() || helpers.BodyHasXPath(body, state.getXPath()+"/Cisco-IOS-XE-aaa:key/key") {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:key/encryption")
 		} else {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:key")
@@ -308,7 +308,11 @@ func (data *TACACSServer) addDeletePathsXML(ctx context.Context, body string) st
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:key")
 	}
 	if !data.Encryption.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:key")
+		if data.Key.IsNull() {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:key/encryption")
+		} else {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:key")
+		}
 	}
 	if !data.DirectedRequestNoTruncate.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/Cisco-IOS-XE-aaa:directed-request/no-truncate")

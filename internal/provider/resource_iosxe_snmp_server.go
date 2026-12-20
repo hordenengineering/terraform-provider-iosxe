@@ -1467,6 +1467,12 @@ func (r *SNMPServerResource) Configure(_ context.Context, req resource.Configure
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlySNMPServer = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"users": {Keys: []string{"username", "grpname"}, Fields: []string{"v3_auth_password", "v3_auth_priv_aes_password", "v3_auth_priv_des_password", "v3_auth_priv_des3_password"}}}}
+
+func (r *SNMPServerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlySNMPServer.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -1484,6 +1490,12 @@ func (r *SNMPServerResource) Create(ctx context.Context, req resource.CreateRequ
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlySNMPServer.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -1518,6 +1530,10 @@ func (r *SNMPServerResource) Create(ctx context.Context, req resource.CreateRequ
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -1593,6 +1609,11 @@ func (r *SNMPServerResource) Read(ctx context.Context, req resource.ReadRequest,
 func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config SNMPServer
 
+	owners := writeOnlySNMPServer.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -1610,9 +1631,12 @@ func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequ
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -1644,6 +1668,10 @@ func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequ
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -1652,6 +1680,11 @@ func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequ
 
 func (r *SNMPServerResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state SNMPServer
+
+	writeOnlySNMPServer.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -1730,6 +1763,8 @@ func (r *SNMPServerResource) ImportState(ctx context.Context, req resource.Impor
 	// construct path for 'id' attribute
 	var state SNMPServer
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

@@ -913,7 +913,7 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 		}
 
 		emptyKeys := true
-		if !reflect.ValueOf(state.StandbyList[i].GroupNumber.ValueInt64()).IsZero() {
+		if !state.StandbyList[i].GroupNumber.IsNull() && !state.StandbyList[i].GroupNumber.IsUnknown() {
 			emptyKeys = false
 		}
 		if emptyKeys {

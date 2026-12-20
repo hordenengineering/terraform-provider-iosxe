@@ -521,6 +521,12 @@ func (r *SIPUAResource) Configure(_ context.Context, req resource.ConfigureReque
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlySIPUA = helpers.WriteOnlySchema{Fields: []string{"authentication_password", "authentication_realm_password", "credentials_dhcp_password"}, Children: map[string]helpers.WriteOnlySchema{"credentials_numbers": {Keys: []string{"number"}, Fields: []string{"password"}}, "credentials_usernames": {Keys: []string{"username"}, Fields: []string{"password"}}}}
+
+func (r *SIPUAResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlySIPUA.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -538,6 +544,12 @@ func (r *SIPUAResource) Create(ctx context.Context, req resource.CreateRequest, 
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlySIPUA.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -572,6 +584,10 @@ func (r *SIPUAResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -647,6 +663,11 @@ func (r *SIPUAResource) Read(ctx context.Context, req resource.ReadRequest, resp
 func (r *SIPUAResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config SIPUA
 
+	owners := writeOnlySIPUA.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -664,9 +685,12 @@ func (r *SIPUAResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -698,6 +722,10 @@ func (r *SIPUAResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -706,6 +734,11 @@ func (r *SIPUAResource) Update(ctx context.Context, req resource.UpdateRequest, 
 
 func (r *SIPUAResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state SIPUA
+
+	writeOnlySIPUA.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -779,6 +812,8 @@ func (r *SIPUAResource) ImportState(ctx context.Context, req resource.ImportStat
 	// construct path for 'id' attribute
 	var state SIPUA
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

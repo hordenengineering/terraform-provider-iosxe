@@ -241,6 +241,12 @@ func (r *MSDPResource) Configure(_ context.Context, req resource.ConfigureReques
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyMSDP = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"passwords": {Keys: []string{"addr"}, Fields: []string{"password"}}, "vrfs": {Keys: []string{"vrf"}, Children: map[string]helpers.WriteOnlySchema{"passwords": {Keys: []string{"addr"}, Fields: []string{"password"}}}}}}
+
+func (r *MSDPResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyMSDP.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -258,6 +264,12 @@ func (r *MSDPResource) Create(ctx context.Context, req resource.CreateRequest, r
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyMSDP.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -292,6 +304,10 @@ func (r *MSDPResource) Create(ctx context.Context, req resource.CreateRequest, r
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -367,6 +383,11 @@ func (r *MSDPResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 func (r *MSDPResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config MSDP
 
+	owners := writeOnlyMSDP.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -384,9 +405,12 @@ func (r *MSDPResource) Update(ctx context.Context, req resource.UpdateRequest, r
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -418,6 +442,10 @@ func (r *MSDPResource) Update(ctx context.Context, req resource.UpdateRequest, r
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -426,6 +454,11 @@ func (r *MSDPResource) Update(ctx context.Context, req resource.UpdateRequest, r
 
 func (r *MSDPResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state MSDP
+
+	writeOnlyMSDP.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -504,6 +537,8 @@ func (r *MSDPResource) ImportState(ctx context.Context, req resource.ImportState
 	// construct path for 'id' attribute
 	var state MSDP
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

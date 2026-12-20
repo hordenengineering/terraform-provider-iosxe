@@ -469,17 +469,57 @@ func GetDeletePath(attribute YamlConfigAttribute) string {
 	return path
 }
 
+// WriteOnlySchema emits the field names and non-secret keys needed to match
+// individual credentials. A collection with a sensitive key cannot be tracked
+// without persisting that key. Leave such collections outside this mechanism.
+func WriteOnlySchema(attributes []YamlConfigAttribute) string {
+	var fields, children []string
+	for _, a := range attributes {
+		if a.Sensitive && a.Type == "String" && !a.Id && !a.Reference {
+			fields = append(fields, fmt.Sprintf("%q", a.TfName))
+		}
+		if a.Type != "List" && a.Type != "Set" {
+			continue
+		}
+		child := WriteOnlySchema(a.Attributes)
+		if child == "" {
+			continue
+		}
+		var keys []string
+		for _, key := range a.Attributes {
+			if key.Id {
+				if key.Sensitive {
+					keys = nil
+					break
+				}
+				keys = append(keys, fmt.Sprintf("%q", key.TfName))
+			}
+		}
+		if len(keys) > 0 {
+			children = append(children, fmt.Sprintf("%q: {Keys: []string{%s}, %s}", a.TfName, strings.Join(keys, ", "), child))
+		}
+	}
+	var parts []string
+	if len(fields) > 0 {
+		parts = append(parts, "Fields: []string{"+strings.Join(fields, ", ")+"}")
+	}
+	if len(children) > 0 {
+		parts = append(parts, "Children: map[string]helpers.WriteOnlySchema{"+strings.Join(children, ", ")+"}")
+	}
+	return strings.Join(parts, ", ")
+}
+
 // SensitiveSiblings identifies the secret leaves that share an optional selector's
 // delete_parent target. Explicit delete_path overrides retain their own semantics.
-func (a YamlConfigAttribute) SensitiveSiblings(attributes []YamlConfigAttribute) []string {
+func (a YamlConfigAttribute) SensitiveSiblings(attributes []YamlConfigAttribute) []YamlConfigAttribute {
 	if !a.DeleteParent || a.DeletePath != "" || !a.WriteOnly || a.Sensitive || a.Mandatory {
 		return nil
 	}
-	var paths []string
+	var paths []YamlConfigAttribute
 	for _, sibling := range attributes {
 		if sibling.Sensitive && sibling.Type == "String" && !sibling.Id && !sibling.Reference &&
 			path.Dir(sibling.XPath) == GetDeletePath(a) {
-			paths = append(paths, sibling.XPath)
+			paths = append(paths, sibling)
 		}
 	}
 	return paths
@@ -933,6 +973,7 @@ var functions = template.FuncMap{
 	"normalizer":               Normalizer,
 	"normalizePlanModifier":    NormalizePlanModifier,
 	"hasSensitiveAttr":         HasSensitiveAttr,
+	"writeOnlySchema":          WriteOnlySchema,
 	"add":                      Add,
 	"getImportExcludes":        GetImportExcludes,
 	"normalizeImportCheck":     NormalizeImportCheck,

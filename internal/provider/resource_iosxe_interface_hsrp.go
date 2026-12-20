@@ -388,6 +388,12 @@ func (r *InterfaceHSRPResource) Configure(_ context.Context, req resource.Config
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyInterfaceHSRP = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"standby_list": {Keys: []string{"group_number"}, Fields: []string{"authentication_word", "authentication_text"}}}}
+
+func (r *InterfaceHSRPResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyInterfaceHSRP.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -405,6 +411,12 @@ func (r *InterfaceHSRPResource) Create(ctx context.Context, req resource.CreateR
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyInterfaceHSRP.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -439,6 +451,10 @@ func (r *InterfaceHSRPResource) Create(ctx context.Context, req resource.CreateR
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -514,6 +530,11 @@ func (r *InterfaceHSRPResource) Read(ctx context.Context, req resource.ReadReque
 func (r *InterfaceHSRPResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config InterfaceHSRP
 
+	owners := writeOnlyInterfaceHSRP.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -531,9 +552,12 @@ func (r *InterfaceHSRPResource) Update(ctx context.Context, req resource.UpdateR
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -565,6 +589,10 @@ func (r *InterfaceHSRPResource) Update(ctx context.Context, req resource.UpdateR
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -573,6 +601,11 @@ func (r *InterfaceHSRPResource) Update(ctx context.Context, req resource.UpdateR
 
 func (r *InterfaceHSRPResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state InterfaceHSRP
+
+	writeOnlyInterfaceHSRP.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -658,6 +691,8 @@ func (r *InterfaceHSRPResource) ImportState(ctx context.Context, req resource.Im
 		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

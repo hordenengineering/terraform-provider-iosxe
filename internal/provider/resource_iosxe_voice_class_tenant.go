@@ -601,6 +601,12 @@ func (r *VoiceClassTenantResource) Configure(_ context.Context, req resource.Con
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyVoiceClassTenant = helpers.WriteOnlySchema{Fields: []string{"authentication_password", "authentication_realm_password"}, Children: map[string]helpers.WriteOnlySchema{"credentials_numbers": {Keys: []string{"number"}, Fields: []string{"password"}}}}
+
+func (r *VoiceClassTenantResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyVoiceClassTenant.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -618,6 +624,12 @@ func (r *VoiceClassTenantResource) Create(ctx context.Context, req resource.Crea
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyVoiceClassTenant.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -652,6 +664,10 @@ func (r *VoiceClassTenantResource) Create(ctx context.Context, req resource.Crea
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -727,6 +743,11 @@ func (r *VoiceClassTenantResource) Read(ctx context.Context, req resource.ReadRe
 func (r *VoiceClassTenantResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config VoiceClassTenant
 
+	owners := writeOnlyVoiceClassTenant.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -744,9 +765,12 @@ func (r *VoiceClassTenantResource) Update(ctx context.Context, req resource.Upda
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -778,6 +802,10 @@ func (r *VoiceClassTenantResource) Update(ctx context.Context, req resource.Upda
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -786,6 +814,11 @@ func (r *VoiceClassTenantResource) Update(ctx context.Context, req resource.Upda
 
 func (r *VoiceClassTenantResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state VoiceClassTenant
+
+	writeOnlyVoiceClassTenant.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -870,6 +903,8 @@ func (r *VoiceClassTenantResource) ImportState(ctx context.Context, req resource
 		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

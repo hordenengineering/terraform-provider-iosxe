@@ -1125,7 +1125,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 		{{- end}}
 		{{- end}} {
 		{{- if $siblings := .SensitiveSiblings $.Attributes}}
-		if {{range $i, $xpath := $siblings}}{{if $i}} || {{end}}helpers.BodyHasXPath(body, state.getXPath()+"/{{$xpath}}"){{end}} {
+		if {{range $i, $xpath := $siblings}}{{if $i}} || {{end}}state.{{toGoName $xpath.TfName}}.IsNull() || helpers.BodyHasXPath(body, state.getXPath()+"/{{$xpath.XPath}}"){{end}} {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{.XPath}}")
 		} else {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{getDeletePath .}}")
@@ -1146,10 +1146,16 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 			predicates += fmt.Sprintf("[%s='%s']", stateKeys[i], stateKeyValues[i])
 		}
 		
+		{{- $secretList := writeOnlySchema .Attributes}}
+
 		emptyKeys := true
 		{{- range .Attributes}}
 		{{- if .Id}}
+		{{- if and $secretList (eq .Type "Int64") (le .MinInt 0)}}
+		if !state.{{$list}}[i].{{toGoName .TfName}}.IsNull() && !state.{{$list}}[i].{{toGoName .TfName}}.IsUnknown() {
+		{{- else}}
 		if !reflect.ValueOf(state.{{$list}}[i].{{toGoName .TfName}}.Value{{.Type}}()).IsZero() {
+		{{- end}}
 			emptyKeys = false
 		}
 		{{- end}}
@@ -1322,7 +1328,15 @@ func (data *{{camelCase .Name}}) addDeletePathsXML(ctx context.Context, body str
 	}
 	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
 	if !data.{{toGoName .TfName}}.IsNull() {
+		{{- if $siblings := .SensitiveSiblings $.Attributes}}
+		if {{range $i, $s := $siblings}}{{if $i}} || {{end}}data.{{toGoName $s.TfName}}.IsNull(){{end}} {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{.XPath}}")
+		} else {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
+		}
+		{{- else}}
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/{{getDeletePath .}}")
+		{{- end}}
 	}
 	{{- else if and (or (eq .Type "List") (eq .Type "Set")) (not .NoDelete)}}
 	removePaths{{toGoName .TfName}} := make([]string, 0, len(data.{{toGoName .TfName}}))

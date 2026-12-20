@@ -235,6 +235,12 @@ func (r *CryptoIKEv2KeyringResource) Configure(_ context.Context, req resource.C
 	r.data = req.ProviderData.(*IosxeProviderData)
 }
 
+var writeOnlyCryptoIKEv2Keyring = helpers.WriteOnlySchema{Children: map[string]helpers.WriteOnlySchema{"peers": {Keys: []string{"name"}, Fields: []string{"pre_shared_key_local", "pre_shared_key_remote", "pre_shared_key"}}}}
+
+func (r *CryptoIKEv2KeyringResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	writeOnlyCryptoIKEv2Keyring.ModifyPlan(ctx, req, resp)
+}
+
 // End of section. //template:end model
 
 // Section below is generated&owned by "gen/generator.go". //template:begin create
@@ -252,6 +258,12 @@ func (r *CryptoIKEv2KeyringResource) Create(ctx context.Context, req resource.Cr
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	owners := writeOnlyCryptoIKEv2Keyring.Create(req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -286,6 +298,10 @@ func (r *CryptoIKEv2KeyringResource) Create(ctx context.Context, req resource.Cr
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 
 	helpers.SetFlagImporting(ctx, false, resp.Private, &resp.Diagnostics)
 }
@@ -361,6 +377,11 @@ func (r *CryptoIKEv2KeyringResource) Read(ctx context.Context, req resource.Read
 func (r *CryptoIKEv2KeyringResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config CryptoIKEv2Keyring
 
+	owners := writeOnlyCryptoIKEv2Keyring.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -378,9 +399,12 @@ func (r *CryptoIKEv2KeyringResource) Update(ctx context.Context, req resource.Up
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
-	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	if plan.Id.IsUnknown() {
+		plan.Id = state.Id
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
@@ -412,6 +436,10 @@ func (r *CryptoIKEv2KeyringResource) Update(ctx context.Context, req resource.Up
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
+
+	if device.Managed {
+		owners.Save(ctx, resp.Private, &resp.Diagnostics)
+	}
 }
 
 // End of section. //template:end update
@@ -420,6 +448,11 @@ func (r *CryptoIKEv2KeyringResource) Update(ctx context.Context, req resource.Up
 
 func (r *CryptoIKEv2KeyringResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state CryptoIKEv2Keyring
+
+	writeOnlyCryptoIKEv2Keyring.PrepareDelete(ctx, req.Private, &req.State, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read state
 	diags := req.State.Get(ctx, &state)
@@ -499,6 +532,8 @@ func (r *CryptoIKEv2KeyringResource) ImportState(ctx context.Context, req resour
 		return
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), state.getPath())...)
+
+	helpers.WriteOnlyOwnership{}.Save(ctx, resp.Private, &resp.Diagnostics)
 
 	helpers.SetFlagImporting(ctx, true, resp.Private, &resp.Diagnostics)
 }

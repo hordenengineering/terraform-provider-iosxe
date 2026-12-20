@@ -202,7 +202,7 @@ func (data *TACACS) addDeletedItemsXML(ctx context.Context, state TACACS, body s
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/key")
 	}
 	if !state.Encryption.IsNull() && data.Encryption.IsNull() {
-		if helpers.BodyHasXPath(body, state.getXPath()+"/key/key") {
+		if state.Key.IsNull() || helpers.BodyHasXPath(body, state.getXPath()+"/key/key") {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/key/encryption")
 		} else {
 			b = helpers.RemoveFromXPath(b, state.getXPath()+"/key")
@@ -232,7 +232,11 @@ func (data *TACACS) addDeletePathsXML(ctx context.Context, body string) string {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/key")
 	}
 	if !data.Encryption.IsNull() {
-		b = helpers.RemoveFromXPath(b, data.getXPath()+"/key")
+		if data.Key.IsNull() {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/key/encryption")
+		} else {
+			b = helpers.RemoveFromXPath(b, data.getXPath()+"/key")
+		}
 	}
 	if !data.Port.IsNull() {
 		b = helpers.RemoveFromXPath(b, data.getXPath()+"/port")
