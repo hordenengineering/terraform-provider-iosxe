@@ -79,8 +79,8 @@ import (
 	{{- end}}
 	{{- if .Sensitive}}
 	Sensitive:           true,
-	{{- end}}
-	{{- if len .EnumValues}}
+	{{- template "sensitiveValidators" .}}
+	{{- else if len .EnumValues}}
 	Validators: []validator.String{
 		stringvalidator.OneOf({{range .EnumValues}}"{{.}}", {{end}}),
 	},
@@ -125,22 +125,7 @@ import (
 	},
 	{{- end}}
 },
-{{- if .Sensitive}}
-"{{.TfName}}_wo": schema.StringAttribute{
-	MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
-	WriteOnly:           true,
-	Optional:            true,
-	{{- if .RequiredWithWriteOnly}}
-	Validators: []validator.String{
-		stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
-	},
-	{{- end}}
-},
-"{{.TfName}}_wo_version": schema.Int64Attribute{
-	MarkdownDescription: "The write-only version of the attribute.",
-	Optional:            true,
-},
-{{- end}}
+{{- template "writeOnlyAlias" .}}
 {{- end}}
 
 // Section below is generated&owned by "gen/generator.go". //template:begin model

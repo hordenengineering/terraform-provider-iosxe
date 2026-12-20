@@ -774,22 +774,13 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 	if len(data.Hosts) > 0 {
 		HostsFragments := make([]string, 0, len(data.Hosts))
 		for _, item := range data.Hosts {
-			var configItem SNMPServerHosts
-			for _, ci := range config.Hosts {
-				if ci.IpAddress.ValueString() != item.IpAddress.ValueString() {
-					continue
-				}
-				if ci.CommunityOrUser.ValueString() != item.CommunityOrUser.ValueString() {
-					continue
-				}
-				configItem = ci
-				break
-			}
 			cBody := netconf.Body{}
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "ip-address", item.IpAddress.ValueString())
 			}
-			cBody = helpers.SetSensitiveStringFromXPath(cBody, "community-or-user", item.CommunityOrUser, configItem.CommunityOrUserWO)
+			if !item.CommunityOrUser.IsNull() && !item.CommunityOrUser.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "community-or-user", item.CommunityOrUser.ValueString())
+			}
 			if !item.Version.IsNull() && !item.Version.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "version", item.Version.ValueString())
 			}
@@ -806,20 +797,6 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 	if len(data.VrfHosts) > 0 {
 		VrfHostsFragments := make([]string, 0, len(data.VrfHosts))
 		for _, item := range data.VrfHosts {
-			var configItem SNMPServerVrfHosts
-			for _, ci := range config.VrfHosts {
-				if ci.IpAddress.ValueString() != item.IpAddress.ValueString() {
-					continue
-				}
-				if ci.Vrf.ValueString() != item.Vrf.ValueString() {
-					continue
-				}
-				if ci.CommunityOrUser.ValueString() != item.CommunityOrUser.ValueString() {
-					continue
-				}
-				configItem = ci
-				break
-			}
 			cBody := netconf.Body{}
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "ip-address", item.IpAddress.ValueString())
@@ -827,7 +804,9 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vrf", item.Vrf.ValueString())
 			}
-			cBody = helpers.SetSensitiveStringFromXPath(cBody, "community-or-user", item.CommunityOrUser, configItem.CommunityOrUserWO)
+			if !item.CommunityOrUser.IsNull() && !item.CommunityOrUser.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "community-or-user", item.CommunityOrUser.ValueString())
+			}
 			if !item.Version.IsNull() && !item.Version.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "version", item.Version.ValueString())
 			}
@@ -2102,16 +2081,10 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 	if len(data.SnmpCommunities) > 0 {
 		SnmpCommunitiesFragments := make([]string, 0, len(data.SnmpCommunities))
 		for _, item := range data.SnmpCommunities {
-			var configItem SNMPServerSnmpCommunities
-			for _, ci := range config.SnmpCommunities {
-				if ci.Name.ValueString() != item.Name.ValueString() {
-					continue
-				}
-				configItem = ci
-				break
-			}
 			cBody := netconf.Body{}
-			cBody = helpers.SetSensitiveStringFromXPath(cBody, "name", item.Name, configItem.NameWO)
+			if !item.Name.IsNull() && !item.Name.IsUnknown() {
+				cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
+			}
 			if !item.View.IsNull() && !item.View.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "view", item.View.ValueString())
 			}

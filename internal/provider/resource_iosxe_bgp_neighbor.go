@@ -196,14 +196,18 @@ func (r *BGPNeighborResource) Schema(ctx context.Context, req resource.SchemaReq
 				Optional:            true,
 				Sensitive:           true,
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 52),
-					stringvalidator.RegexMatches(regexp.MustCompile(`.*`), ""),
+					helpers.SensitiveString(stringvalidator.LengthBetween(1, 52)),
+					helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
 				},
 			},
 			"password_wo": schema.StringAttribute{
 				MarkdownDescription: "The write-only value of the attribute.",
 				WriteOnly:           true,
 				Optional:            true,
+				Validators: []validator.String{
+					helpers.SensitiveString(stringvalidator.LengthBetween(1, 52)),
+					helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
+				},
 			},
 			"password_wo_version": schema.Int64Attribute{
 				MarkdownDescription: "The write-only version of the attribute.",

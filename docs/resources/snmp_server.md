@@ -490,8 +490,8 @@ Required:
 
 Optional:
 
-- `community_or_user_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
-- `community_or_user_wo_version` (Number) The write-only version of the attribute.
+- `community_or_user_wo` (String, Deprecated, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.
+- `community_or_user_wo_version` (Number, Deprecated) Deprecated. This version has no effect.
 - `encryption` (String) Specifies an encryption type for community string
   - Choices: `0`, `6`, `7`
 - `security_level` (String) - Choices: `auth`, `noauth`, `priv`
@@ -510,8 +510,8 @@ Optional:
 
 - `access_list_name` (String) Access-list name
 - `ipv6` (String) Specify IPv6 Named Access-List
-- `name_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
-- `name_wo_version` (Number) The write-only version of the attribute.
+- `name_wo` (String, Deprecated, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Use name instead. This identifier remains in state. The alias must match it and the version has no effect.
+- `name_wo_version` (Number, Deprecated) Deprecated. This version has no effect.
 - `permission` (String) - Choices: `ro`, `rw`
 - `view` (String) Restrict this community to a named MIB view
 
@@ -585,8 +585,8 @@ Required:
 
 Optional:
 
-- `community_or_user_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
-- `community_or_user_wo_version` (Number) The write-only version of the attribute.
+- `community_or_user_wo` (String, Deprecated, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.
+- `community_or_user_wo_version` (Number, Deprecated) Deprecated. This version has no effect.
 - `encryption` (String) Specifies an encryption type for community string
   - Choices: `0`, `6`, `7`
 - `security_level` (String) - Choices: `auth`, `noauth`, `priv`

@@ -116,13 +116,16 @@ func (r *CTSResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				Optional:            true,
 				Sensitive:           true,
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 162),
+					helpers.SensitiveString(stringvalidator.LengthBetween(1, 162)),
 				},
 			},
 			"sxp_default_password_wo": schema.StringAttribute{
 				MarkdownDescription: "The write-only value of the attribute.",
 				WriteOnly:           true,
 				Optional:            true,
+				Validators: []validator.String{
+					helpers.SensitiveString(stringvalidator.LengthBetween(1, 162)),
+				},
 			},
 			"sxp_default_password_wo_version": schema.Int64Attribute{
 				MarkdownDescription: "The write-only version of the attribute.",
@@ -159,13 +162,16 @@ func (r *CTSResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							Optional:            true,
 							Sensitive:           true,
 							Validators: []validator.String{
-								stringvalidator.OneOf("default", "key-chain", "none"),
+								helpers.SensitiveString(stringvalidator.OneOf("default", "key-chain", "none")),
 							},
 						},
 						"password_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.SensitiveString(stringvalidator.OneOf("default", "key-chain", "none")),
+							},
 						},
 						"password_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",
@@ -230,13 +236,16 @@ func (r *CTSResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							Optional:            true,
 							Sensitive:           true,
 							Validators: []validator.String{
-								stringvalidator.OneOf("default", "key-chain", "none"),
+								helpers.SensitiveString(stringvalidator.OneOf("default", "key-chain", "none")),
 							},
 						},
 						"password_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.SensitiveString(stringvalidator.OneOf("default", "key-chain", "none")),
+							},
 						},
 						"password_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",

@@ -128,12 +128,14 @@ func (r *VTPResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				Sensitive:           true,
 			},
 			"password_secret_wo": schema.StringAttribute{
-				MarkdownDescription: "The write-only value of the attribute.",
+				MarkdownDescription: "This alias has no effect. Use password_secret for the Boolean flag and password or password_wo for the password.",
+				DeprecationMessage:  "This alias has no effect. Use password_secret for the Boolean flag and password or password_wo for the password.",
 				WriteOnly:           true,
 				Optional:            true,
 			},
 			"password_secret_wo_version": schema.Int64Attribute{
-				MarkdownDescription: "The write-only version of the attribute.",
+				MarkdownDescription: "Deprecated. This version has no effect.",
+				DeprecationMessage:  "This version has no effect.",
 				Optional:            true,
 			},
 			"pruning": schema.BoolAttribute{

@@ -171,37 +171,38 @@ type YamlConfigAttribute struct {
 	XPath     string `yaml:"xpath"`
 	Type      string `yaml:"type"`
 	// "empty", "presence" or "boolean"
-	TypeYangBool       string                `yaml:"type_yang_bool"`
-	Id                 bool                  `yaml:"id"`
-	Reference          bool                  `yaml:"reference"`
-	Mandatory          bool                  `yaml:"mandatory"`
-	Optional           bool                  `yaml:"optional"`
-	WriteOnly          bool                  `yaml:"write_only"`
-	Sensitive          bool                  `yaml:"sensitive"`
-	ExcludeTest        bool                  `yaml:"exclude_test"`
-	ExcludeExample     bool                  `yaml:"exclude_example"`
-	Description        string                `yaml:"description"`
-	Example            string                `yaml:"example"`
-	AllowImportChanges bool                  `yaml:"allow_import_changes"`
-	Ordered            bool                  `yaml:"ordered"`
-	EnumValues         []string              `yaml:"enum_values"`
-	MinInt             int64                 `yaml:"min_int"`
-	MaxInt             int64                 `yaml:"max_int"`
-	MinFloat           float64               `yaml:"min_float"`
-	MaxFloat           float64               `yaml:"max_float"`
-	StringPatterns     []string              `yaml:"string_patterns"`
-	StringMinLength    int64                 `yaml:"string_min_length"`
-	StringMaxLength    int64                 `yaml:"string_max_length"`
-	DefaultValue       string                `yaml:"default_value"`
-	RequiresReplace    bool                  `yaml:"requires_replace"`
-	NoAugmentConfig    bool                  `yaml:"no_augment_config"`
-	DeleteParent       bool                  `yaml:"delete_parent"`
-	DeletePath         string                `yaml:"delete_path"`
-	DeleteFirst        bool                  `yaml:"delete_first"`
-	NoDelete           bool                  `yaml:"no_delete"`
-	BuiltinKeep        bool                  `yaml:"builtin_keep"`
-	ReadFilter         string                `yaml:"read_filter"`
-	Normalize          string                `yaml:"normalize"`
+	TypeYangBool       string   `yaml:"type_yang_bool"`
+	Id                 bool     `yaml:"id"`
+	Reference          bool     `yaml:"reference"`
+	Mandatory          bool     `yaml:"mandatory"`
+	Optional           bool     `yaml:"optional"`
+	WriteOnly          bool     `yaml:"write_only"`
+	Sensitive          bool     `yaml:"sensitive"`
+	LegacyAlias        bool     `yaml:"legacy_write_only_alias"`
+	ExcludeTest        bool     `yaml:"exclude_test"`
+	ExcludeExample     bool     `yaml:"exclude_example"`
+	Description        string   `yaml:"description"`
+	Example            string   `yaml:"example"`
+	AllowImportChanges bool     `yaml:"allow_import_changes"`
+	Ordered            bool     `yaml:"ordered"`
+	EnumValues         []string `yaml:"enum_values"`
+	MinInt             int64    `yaml:"min_int"`
+	MaxInt             int64    `yaml:"max_int"`
+	MinFloat           float64  `yaml:"min_float"`
+	MaxFloat           float64  `yaml:"max_float"`
+	StringPatterns     []string `yaml:"string_patterns"`
+	StringMinLength    int64    `yaml:"string_min_length"`
+	StringMaxLength    int64    `yaml:"string_max_length"`
+	DefaultValue       string   `yaml:"default_value"`
+	RequiresReplace    bool     `yaml:"requires_replace"`
+	NoAugmentConfig    bool     `yaml:"no_augment_config"`
+	DeleteParent       bool     `yaml:"delete_parent"`
+	DeletePath         string   `yaml:"delete_path"`
+	DeleteFirst        bool     `yaml:"delete_first"`
+	NoDelete           bool     `yaml:"no_delete"`
+	BuiltinKeep        bool     `yaml:"builtin_keep"`
+	ReadFilter         string   `yaml:"read_filter"`
+	Normalize          string   `yaml:"normalize"`
 	// yangType is the YANG typedef name of the leaf, set by parseAttribute
 	yangType string
 	// definitionPatterns is true when string_patterns comes from the definition, not the YANG model
@@ -360,10 +361,89 @@ func HasWriteOnlyId(attributes []YamlConfigAttribute) bool {
 	return false
 }
 
+// The YAML write_only flag controls device reads. Terraform write-only
+// credentials additionally need a string payload and a separate stable key.
+func (a YamlConfigAttribute) WriteOnlyCredential() bool {
+	return a.Sensitive && a.Type == "String" && !a.Id && !a.Reference
+}
+
+func (a YamlConfigAttribute) HasWriteOnlyAlias() bool {
+	return a.WriteOnlyCredential() || a.LegacyAlias
+}
+
+func (a YamlConfigAttribute) AliasDeprecation() string {
+	if !a.LegacyAlias {
+		return ""
+	}
+	if a.Id {
+		return fmt.Sprintf("Use %s instead. This identifier remains in state. The alias must match it and the version has no effect.", a.TfName)
+	}
+	return "This alias has no effect. Use password_secret for the Boolean flag and password or password_wo for the password."
+}
+
+// validateWriteOnlyConfig runs after YANG augmentation, when key flags,
+// leaf types and paths are known. Never silently omit ownership for a secret.
+func validateWriteOnlyConfig(config YamlConfig) error {
+	var walk func([]YamlConfigAttribute, string, int) error
+	walk = func(attrs []YamlConfigAttribute, parent string, depth int) error {
+		for _, a := range attrs {
+			name := parent + "." + a.TfName
+			if a.LegacyAlias {
+				// Only the four previously published, non-credential aliases.
+				id := config.Name == "SNMP Server" && depth == 1 && a.Id && !a.Reference && a.Type == "String" &&
+					(name == "SNMP Server.hosts.community_or_user" || name == "SNMP Server.vrf_hosts.community_or_user" || name == "SNMP Server.snmp_communities.name")
+				flag := name == "VTP.password_secret" && a.Type == "Bool" && a.TypeYangBool == "empty" && !a.Id && !a.Reference
+				if !a.Sensitive || config.BulkResource || (!id && !flag) {
+					return fmt.Errorf("%s: unsupported legacy write-only alias", name)
+				}
+			}
+			if a.Sensitive {
+				switch {
+				case !a.HasWriteOnlyAlias():
+					return fmt.Errorf("%s: write-only credentials require a non-identifier, non-reference String leaf", name)
+				case a.XPath == "" || len(a.Attributes) > 0:
+					return fmt.Errorf("%s: missing write-only leaf XPath", name)
+				case depth > 2:
+					return fmt.Errorf("%s: write-only attributes support at most two nested lists", name)
+				}
+			}
+			if len(a.Attributes) == 0 {
+				continue
+			}
+			if HasSensitiveAttr(a.Attributes) {
+				if a.Type != "List" || a.XPath == "" {
+					return fmt.Errorf("%s: write-only children require a List with an XPath, got %s", name, a.Type)
+				}
+				keyed := false
+				for _, k := range a.Attributes {
+					if !k.Id {
+						continue
+					}
+					if k.TfName == "" || k.XPath == "" || k.Reference || (k.Type != "String" && k.Type != "Int64" && k.Type != "Bool") {
+						return fmt.Errorf("%s: unsupported write-only collection key %s", name, k.TfName)
+					}
+					if k.Sensitive && WriteOnlySchema(a.Attributes) != "" {
+						return fmt.Errorf("%s: sensitive collection keys cannot track credentials", name)
+					}
+					keyed = true
+				}
+				if !keyed {
+					return fmt.Errorf("%s: write-only children require stable list keys", name)
+				}
+			}
+			if err := walk(a.Attributes, name, depth+1); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return walk(config.Attributes, config.Name, 0)
+}
+
 // RequiredWithWriteOnly reports whether either form of a mandatory value satisfies the schema.
 // Keys and references still need their regular values to identify the managed object.
 func (a YamlConfigAttribute) RequiredWithWriteOnly() bool {
-	return a.Mandatory && a.Sensitive && a.Type == "String" && !a.Id && !a.Reference
+	return a.Mandatory && a.WriteOnlyCredential()
 }
 
 // Templating helper function to check if any attribute is sensitive (recursive)
@@ -373,7 +453,7 @@ func HasSensitiveAttr(attributes []YamlConfigAttribute) bool {
 			return true
 		}
 		// Recursively check nested list/set attributes
-		if (attr.Type == "List" || attr.Type == "Set") && len(attr.Attributes) > 0 {
+		if len(attr.Attributes) > 0 {
 			if HasSensitiveAttr(attr.Attributes) {
 				return true
 			}
@@ -475,7 +555,7 @@ func GetDeletePath(attribute YamlConfigAttribute) string {
 func WriteOnlySchema(attributes []YamlConfigAttribute) string {
 	var fields, children []string
 	for _, a := range attributes {
-		if a.Sensitive && a.Type == "String" && !a.Id && !a.Reference {
+		if a.WriteOnlyCredential() {
 			fields = append(fields, fmt.Sprintf("%q", a.TfName))
 		}
 		if a.Type != "List" && a.Type != "Set" {
@@ -972,7 +1052,6 @@ var functions = template.FuncMap{
 	"hasNormalize":             HasNormalize,
 	"normalizer":               Normalizer,
 	"normalizePlanModifier":    NormalizePlanModifier,
-	"hasSensitiveAttr":         HasSensitiveAttr,
 	"writeOnlySchema":          WriteOnlySchema,
 	"add":                      Add,
 	"getImportExcludes":        GetImportExcludes,
@@ -1381,6 +1460,9 @@ func renderTemplate(templatePath, outputPath string, config interface{}) {
 	}
 
 	template, err := template.New(path.Base(templatePath)).Funcs(functions).Parse(temp)
+	if err == nil && path.Base(templatePath) == "resource.go" {
+		_, err = template.ParseFiles("./gen/templates/write_only.tmpl")
+	}
 	if err != nil {
 		log.Fatalf("Error parsing template: %v", err)
 	}
@@ -1486,6 +1568,9 @@ func main() {
 		// Augment config by yang models
 		if !configs[i].NoAugmentConfig {
 			augmentConfig(&configs[i], yangModules)
+		}
+		if err := validateWriteOnlyConfig(configs[i]); err != nil {
+			log.Fatal(err)
 		}
 		validateBulkConfig(configs[i])
 		validateOrderedConfig(configs[i])

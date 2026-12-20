@@ -1,0 +1,68 @@
+{{/* Shared by standard and bulk resources. Only value-local rules apply to both forms. */}}
+{{- define "sensitiveValueRules"}}
+{{- if .EnumValues}}
+helpers.SensitiveString(stringvalidator.OneOf({{range .EnumValues}}{{printf "%q" .}}, {{end}})),
+{{- end}}
+{{- if or .StringMinLength .StringMaxLength}}
+helpers.SensitiveString(stringvalidator.LengthBetween({{.StringMinLength}}, {{.StringMaxLength}})),
+{{- end}}
+{{- range .StringPatterns}}
+helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile({{printf "%q" .}}), "")),
+{{- end}}
+{{- end}}
+
+{{- define "sensitiveValidators"}}
+{{- if or .EnumValues .StringMinLength .StringMaxLength .StringPatterns}}
+Validators: []validator.String{
+	{{- template "sensitiveValueRules" .}}
+},
+{{- end}}
+{{- end}}
+
+{{- define "writeOnlyAlias"}}
+{{- if .HasWriteOnlyAlias}}
+"{{.TfName}}_wo": schema.StringAttribute{
+	{{- if .LegacyAlias}}
+	MarkdownDescription: "{{.AliasDeprecation}}",
+	DeprecationMessage: "{{.AliasDeprecation}}",
+	{{- else}}
+	MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
+	{{- end}}
+	WriteOnly: true,
+	Optional: true,
+	{{- if or .Id .RequiredWithWriteOnly .EnumValues .StringMinLength .StringMaxLength .StringPatterns}}
+	Validators: []validator.String{
+		{{- template "sensitiveValueRules" .}}
+		{{- if .RequiredWithWriteOnly}}
+		stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
+		{{- end}}
+		{{- if .Id}}
+		helpers.MatchingIdentifier("{{.TfName}}"),
+		{{- end}}
+	},
+	{{- end}}
+},
+"{{.TfName}}_wo_version": schema.Int64Attribute{
+	{{- if .LegacyAlias}}
+	MarkdownDescription: "Deprecated. This version has no effect.",
+	DeprecationMessage: "This version has no effect.",
+	{{- else}}
+	MarkdownDescription: "The write-only version of the attribute.",
+	{{- end}}
+	Optional: true,
+},
+{{- end}}
+{{- end}}
+
+{{- define "validateSensitiveIdentity"}}
+{{- range $list := .Attributes}}
+{{- range .Attributes}}
+{{- if and .Id .LegacyAlias}}
+resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "{{$list.TfName}}", "{{.TfName}}"{{range $list.Attributes}}{{if and .Id (not .Sensitive)}}, "{{.TfName}}"{{end}}{{end}})...)
+if resp.Diagnostics.HasError() {
+	return
+}
+{{- end}}
+{{- end}}
+{{- end}}
+{{- end}}

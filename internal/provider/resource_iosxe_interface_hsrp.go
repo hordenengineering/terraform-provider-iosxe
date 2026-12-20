@@ -192,13 +192,16 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							Optional:            true,
 							Sensitive:           true,
 							Validators: []validator.String{
-								stringvalidator.LengthBetween(0, 8),
+								helpers.SensitiveString(stringvalidator.LengthBetween(0, 8)),
 							},
 						},
 						"authentication_word_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.SensitiveString(stringvalidator.LengthBetween(0, 8)),
+							},
 						},
 						"authentication_word_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",
@@ -209,13 +212,16 @@ func (r *InterfaceHSRPResource) Schema(ctx context.Context, req resource.SchemaR
 							Optional:            true,
 							Sensitive:           true,
 							Validators: []validator.String{
-								stringvalidator.LengthBetween(0, 8),
+								helpers.SensitiveString(stringvalidator.LengthBetween(0, 8)),
 							},
 						},
 						"authentication_text_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.SensitiveString(stringvalidator.LengthBetween(0, 8)),
+							},
 						},
 						"authentication_text_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",

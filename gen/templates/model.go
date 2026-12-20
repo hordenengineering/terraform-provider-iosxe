@@ -58,7 +58,7 @@ type {{camelCase .Name}} struct {
 	{{toGoName .TfName}} types.Set `tfsdk:"{{.TfName}}"`
 {{- else}}
 	{{toGoName .TfName}} types.{{.Type}} `tfsdk:"{{.TfName}}"`
-	{{- if .Sensitive}}
+	{{- if .HasWriteOnlyAlias}}
 	{{toGoName .TfName}}WO types.String `tfsdk:"{{.TfName}}_wo"`
 	{{toGoName .TfName}}WOVersion types.Int64 `tfsdk:"{{.TfName}}_wo_version"`
 	{{- end}}
@@ -79,7 +79,7 @@ type {{$name}}{{toGoName .TfName}} struct {
 	{{toGoName .TfName}} types.Set `tfsdk:"{{.TfName}}"`
 {{- else}}
 	{{toGoName .TfName}} types.{{.Type}} `tfsdk:"{{.TfName}}"`
-	{{- if .Sensitive}}
+	{{- if .HasWriteOnlyAlias}}
 	{{toGoName .TfName}}WO types.String `tfsdk:"{{.TfName}}_wo"`
 	{{toGoName .TfName}}WOVersion types.Int64 `tfsdk:"{{.TfName}}_wo_version"`
 	{{- end}}
@@ -105,7 +105,7 @@ type {{$name}}{{$cname}}{{toGoName .TfName}} struct {
 	{{toGoName .TfName}} types.Set `tfsdk:"{{.TfName}}"`
 {{- else}}
 	{{toGoName .TfName}} types.{{.Type}} `tfsdk:"{{.TfName}}"`
-	{{- if .Sensitive}}
+	{{- if .HasWriteOnlyAlias}}
 	{{toGoName .TfName}}WO types.String `tfsdk:"{{.TfName}}_wo"`
 	{{toGoName .TfName}}WOVersion types.Int64 `tfsdk:"{{.TfName}}_wo_version"`
 	{{- end}}
@@ -262,7 +262,7 @@ func (data {{camelCase .Name}}) toBodyXML(ctx context.Context, config {{camelCas
 func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camelCase .Name}}, body netconf.Body) netconf.Body {
 	{{- range (xpathAttributes .Attributes)}}
 	{{- if and (not .Reference) (ne .Type "List") (ne .Type "Set")}}
-	{{- if and .Sensitive (eq .Type "String")}}
+	{{- if .WriteOnlyCredential}}
 	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath() + "/{{.XPath}}", data.{{toGoName .TfName}}, config.{{toGoName .TfName}}WO)
 	{{- else}}
 	if !data.{{toGoName .TfName}}.IsNull() && !data.{{toGoName .TfName}}.IsUnknown() {
@@ -296,7 +296,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 	if len(data.{{toGoName .TfName}}) > 0 {
 		{{$listGoName}}Fragments := make([]string, 0, len(data.{{toGoName .TfName}}))
 		for _, item := range data.{{toGoName .TfName}} {
-			{{- if hasSensitiveAttr .Attributes}}
+			{{- if writeOnlySchema .Attributes}}
 			var configItem {{$name}}{{$listGoName}}
 			for _, ci := range config.{{$listGoName}} {
 				{{range .Attributes}}{{if .Id}}if {{if eq .Type "Int64"}}ci.{{toGoName .TfName}}.ValueInt64() != item.{{toGoName .TfName}}.ValueInt64(){{else if eq .Type "Bool"}}ci.{{toGoName .TfName}}.ValueBool() != item.{{toGoName .TfName}}.ValueBool(){{else}}ci.{{toGoName .TfName}}.ValueString() != item.{{toGoName .TfName}}.ValueString(){{end}} {
@@ -309,7 +309,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 			cBody := netconf.Body{}
 			{{- range (xpathAttributes .Attributes)}}
 			{{- if and (ne .Type "List") (ne .Type "Set")}}
-			{{- if and .Sensitive (eq .Type "String")}}
+			{{- if .WriteOnlyCredential}}
 			cBody = helpers.SetSensitiveStringFromXPath(cBody, "{{.XPath}}", item.{{toGoName .TfName}}, configItem.{{toGoName .TfName}}WO)
 			{{- else}}
 			if !item.{{toGoName .TfName}}.IsNull() && !item.{{toGoName .TfName}}.IsUnknown() {
@@ -343,7 +343,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 			if len(item.{{toGoName .TfName}}) > 0 {
 				{{$clistGoName}}Fragments := make([]string, 0, len(item.{{toGoName .TfName}}))
 				for _, citem := range item.{{toGoName .TfName}} {
-					{{- if hasSensitiveAttr .Attributes}}
+					{{- if writeOnlySchema .Attributes}}
 					var cConfigItem {{$name}}{{$listGoName}}{{$clistGoName}}
 					for _, cci := range configItem.{{$clistGoName}} {
 						{{range .Attributes}}{{if .Id}}if {{if eq .Type "Int64"}}cci.{{toGoName .TfName}}.ValueInt64() != citem.{{toGoName .TfName}}.ValueInt64(){{else if eq .Type "Bool"}}cci.{{toGoName .TfName}}.ValueBool() != citem.{{toGoName .TfName}}.ValueBool(){{else}}cci.{{toGoName .TfName}}.ValueString() != citem.{{toGoName .TfName}}.ValueString(){{end}} {
@@ -387,7 +387,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 						ccBody = helpers.SetRawFromXPathMulti(ccBody, "{{.XPath}}", {{$ccclistGoName}}Fragments)
 					}
 					{{- else}}
-					{{- if and .Sensitive (eq .Type "String")}}
+					{{- if .WriteOnlyCredential}}
 					ccBody = helpers.SetSensitiveStringFromXPath(ccBody, "{{.XPath}}", citem.{{toGoName .TfName}}, cConfigItem.{{toGoName .TfName}}WO)
 					{{- else}}
 					if !citem.{{toGoName .TfName}}.IsNull() && !citem.{{toGoName .TfName}}.IsUnknown() {
@@ -1121,7 +1121,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, state.getXPath()+"/{{.XPath}}"){{end}}
 		{{- range $list := .SensitiveChildLists $.Attributes}}
 		{{- range $list.Attributes}}
-		{{- if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasListChild(body, state.getXPath()+"/{{$list.XPath}}", "{{.XPath}}"){{end}}
+		{{- if .WriteOnlyCredential}} && !helpers.BodyHasListChild(body, state.getXPath()+"/{{$list.XPath}}", "{{.XPath}}"){{end}}
 		{{- end}}
 		{{- end}} {
 		{{- if $siblings := .SensitiveSiblings $.Attributes}}

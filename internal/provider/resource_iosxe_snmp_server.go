@@ -166,12 +166,17 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Sensitive:           true,
 						},
 						"community_or_user_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.",
+							DeprecationMessage:  "Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.MatchingIdentifier("community_or_user"),
+							},
 						},
 						"community_or_user_wo_version": schema.Int64Attribute{
-							MarkdownDescription: "The write-only version of the attribute.",
+							MarkdownDescription: "Deprecated. This version has no effect.",
+							DeprecationMessage:  "This version has no effect.",
 							Optional:            true,
 						},
 						"version": schema.StringAttribute{
@@ -217,12 +222,17 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Sensitive:           true,
 						},
 						"community_or_user_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.",
+							DeprecationMessage:  "Use community_or_user instead. This identifier remains in state. The alias must match it and the version has no effect.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.MatchingIdentifier("community_or_user"),
+							},
 						},
 						"community_or_user_wo_version": schema.Int64Attribute{
-							MarkdownDescription: "The write-only version of the attribute.",
+							MarkdownDescription: "Deprecated. This version has no effect.",
+							DeprecationMessage:  "This version has no effect.",
 							Optional:            true,
 						},
 						"version": schema.StringAttribute{
@@ -1078,12 +1088,17 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Sensitive:           true,
 						},
 						"name_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "Use name instead. This identifier remains in state. The alias must match it and the version has no effect.",
+							DeprecationMessage:  "Use name instead. This identifier remains in state. The alias must match it and the version has no effect.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.MatchingIdentifier("name"),
+							},
 						},
 						"name_wo_version": schema.Int64Attribute{
-							MarkdownDescription: "The write-only version of the attribute.",
+							MarkdownDescription: "Deprecated. This version has no effect.",
+							DeprecationMessage:  "This version has no effect.",
 							Optional:            true,
 						},
 						"view": schema.StringAttribute{
@@ -1479,6 +1494,18 @@ func (r *SNMPServerResource) ModifyPlan(ctx context.Context, req resource.Modify
 
 func (r *SNMPServerResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan, config SNMPServer
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "hosts", "community_or_user", "ip_address")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "vrf_hosts", "community_or_user", "ip_address", "vrf")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "snmp_communities", "name")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
@@ -1608,6 +1635,18 @@ func (r *SNMPServerResource) Read(ctx context.Context, req resource.ReadRequest,
 
 func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config SNMPServer
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "hosts", "community_or_user", "ip_address")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "vrf_hosts", "community_or_user", "ip_address", "vrf")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(helpers.ValidateSensitiveIdentity(ctx, req.Config, req.Plan, "snmp_communities", "name")...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	owners := writeOnlySNMPServer.PrepareUpdate(ctx, req.Private, &req.State, req.Plan, &req.Config, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {

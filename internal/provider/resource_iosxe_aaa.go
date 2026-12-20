@@ -115,13 +115,16 @@ func (r *AAAResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 							Optional:            true,
 							Sensitive:           true,
 							Validators: []validator.String{
-								stringvalidator.RegexMatches(regexp.MustCompile(`.*`), ""),
+								helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
 							},
 						},
 						"server_key_wo": schema.StringAttribute{
 							MarkdownDescription: "The write-only value of the attribute.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
+							},
 						},
 						"server_key_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",

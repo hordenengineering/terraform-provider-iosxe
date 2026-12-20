@@ -65,7 +65,7 @@ type {{$bulk}}Items struct {
 	{{toGoName .TfName}} types.Set `tfsdk:"{{.TfName}}"`
 {{- else}}
 	{{toGoName .TfName}} types.{{.Type}} `tfsdk:"{{.TfName}}"`
-	{{- if .Sensitive}}
+	{{- if .HasWriteOnlyAlias}}
 	{{toGoName .TfName}}WO types.String `tfsdk:"{{.TfName}}_wo"`
 	{{toGoName .TfName}}WOVersion types.Int64 `tfsdk:"{{.TfName}}_wo_version"`
 	{{- end}}
@@ -138,7 +138,7 @@ func (data {{$bulk}}) toSingle(key string, item {{$bulk}}Items) {{$single}} {
 {{- end}}
 {{- range bulkItemAttributes .}}
 	single.{{toGoName .TfName}} = item.{{toGoName .TfName}}
-	{{- if and .Sensitive (ne .Type "List") (ne .Type "Set") (ne .Type "StringList") (ne .Type "Int64List") (ne .Type "StringSet") (ne .Type "Int64Set")}}
+	{{- if .HasWriteOnlyAlias}}
 	single.{{toGoName .TfName}}WO = item.{{toGoName .TfName}}WO
 	single.{{toGoName .TfName}}WOVersion = item.{{toGoName .TfName}}WOVersion
 	{{- end}}
@@ -152,7 +152,7 @@ func (data {{$bulk}}) toItem(single {{$single}}) {{$bulk}}Items {
 	item := {{$bulk}}Items{}
 {{- range bulkItemAttributes .}}
 	item.{{toGoName .TfName}} = single.{{toGoName .TfName}}
-	{{- if and .Sensitive (ne .Type "List") (ne .Type "Set") (ne .Type "StringList") (ne .Type "Int64List") (ne .Type "StringSet") (ne .Type "Int64Set")}}
+	{{- if .HasWriteOnlyAlias}}
 	item.{{toGoName .TfName}}WO = single.{{toGoName .TfName}}WO
 	item.{{toGoName .TfName}}WOVersion = single.{{toGoName .TfName}}WOVersion
 	{{- end}}

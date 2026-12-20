@@ -25,7 +25,8 @@ attributes:
   - yang_name: Cisco-IOS-XE-vtp:password/secret
     write_only: true
     sensitive: true
-    example: PASSWD123456789
+    legacy_write_only_alias: true
+    example: true
     exclude_test: true
   - yang_name: Cisco-IOS-XE-vtp:pruning
     example: true

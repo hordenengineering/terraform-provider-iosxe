@@ -125,8 +125,8 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 				{{- end}}
 				{{- if .Sensitive}}
 				Sensitive:           true,
-				{{- end}}
-				{{- if len .EnumValues}}
+				{{- template "sensitiveValidators" .}}
+				{{- else if len .EnumValues}}
 				Validators: []validator.String{
 					stringvalidator.OneOf({{range .EnumValues}}"{{.}}", {{end}}),
 				},
@@ -208,8 +208,8 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 							{{- end}}
 							{{- if .Sensitive}}
 							Sensitive:           true,
-							{{- end}}
-							{{- if len .EnumValues}}
+							{{- template "sensitiveValidators" .}}
+							{{- else if len .EnumValues}}
 							Validators: []validator.String{
 								stringvalidator.OneOf({{range .EnumValues}}"{{.}}", {{end}}),
 							},
@@ -278,8 +278,8 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 										{{- end}}
 										{{- if .Sensitive}}
 										Sensitive:           true,
-										{{- end}}
-										{{- if len .EnumValues}}
+										{{- template "sensitiveValidators" .}}
+										{{- else if len .EnumValues}}
 										Validators: []validator.String{
 											stringvalidator.OneOf({{range .EnumValues}}"{{.}}", {{end}}),
 										},
@@ -349,64 +349,19 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 										},
 										{{- end}}
 									},
-									{{- if .Sensitive}}
-									"{{.TfName}}_wo": schema.StringAttribute{
-										MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
-										WriteOnly:           true,
-										Optional:            true,
-										{{- if .RequiredWithWriteOnly}}
-										Validators: []validator.String{
-											stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
-										},
-										{{- end}}
-									},
-									"{{.TfName}}_wo_version": schema.Int64Attribute{
-										MarkdownDescription: "The write-only version of the attribute.",
-										Optional:            true,
-									},
-									{{- end}}
+									{{- template "writeOnlyAlias" .}}
 									{{- end}}
 								},
 							},
 							{{- end}}
 						},
-						{{- if .Sensitive}}
-						"{{.TfName}}_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
-							WriteOnly:           true,
-							Optional:            true,
-							{{- if .RequiredWithWriteOnly}}
-							Validators: []validator.String{
-								stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
-							},
-							{{- end}}
-						},
-						"{{.TfName}}_wo_version": schema.Int64Attribute{
-							MarkdownDescription: "The write-only version of the attribute.",
-							Optional:            true,
-						},
-						{{- end}}
+						{{- template "writeOnlyAlias" .}}
 						{{- end}}
 					},
 				},
 				{{- end}}
 			},
-			{{- if .Sensitive}}
-			"{{.TfName}}_wo": schema.StringAttribute{
-				MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
-				WriteOnly:           true,
-				Optional:            true,
-				{{- if .RequiredWithWriteOnly}}
-				Validators: []validator.String{
-					stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
-				},
-				{{- end}}
-			},
-			"{{.TfName}}_wo_version": schema.Int64Attribute{
-				MarkdownDescription: "The write-only version of the attribute.",
-				Optional:            true,
-			},
-			{{- end}}
+			{{- template "writeOnlyAlias" .}}
 			{{- end}}
 		},
 	}
@@ -436,6 +391,7 @@ func (r *{{camelCase .Name}}Resource) ModifyPlan(ctx context.Context, req resour
 
 func (r *{{camelCase .Name}}Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan, config {{camelCase .Name}}
+	{{- template "validateSensitiveIdentity" .}}
 
 	// Read plan
 	diags := req.Plan.Get(ctx, &plan)
@@ -641,6 +597,7 @@ func (r *{{camelCase .Name}}Resource) resolveAsnKey(ctx context.Context, device 
 
 func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state, config {{camelCase .Name}}
+	{{- template "validateSensitiveIdentity" .}}
 
 	{{- if writeOnlySchema .Attributes}}
 

@@ -123,13 +123,16 @@ func (r *TACACSResource) Schema(ctx context.Context, req resource.SchemaRequest,
 				Optional:            true,
 				Sensitive:           true,
 				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile(`.*`), ""),
+					helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
 				},
 			},
 			"key_wo": schema.StringAttribute{
 				MarkdownDescription: "The write-only value of the attribute.",
 				WriteOnly:           true,
 				Optional:            true,
+				Validators: []validator.String{
+					helpers.SensitiveString(stringvalidator.RegexMatches(regexp.MustCompile(".*"), "")),
+				},
 			},
 			"key_wo_version": schema.Int64Attribute{
 				MarkdownDescription: "The write-only version of the attribute.",

@@ -57,8 +57,8 @@ resource "iosxe_vtp" "example" {
 - `password` (String, Sensitive) The ascii password for the VTP administrative domain
 - `password_hidden` (Boolean) Set the VTP password hidden option
 - `password_secret` (Boolean, Sensitive) Specify the vtp password in encrypted form
-- `password_secret_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
-- `password_secret_wo_version` (Number) The write-only version of the attribute.
+- `password_secret_wo` (String, Deprecated, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) This alias has no effect. Use password_secret for the Boolean flag and password or password_wo for the password.
+- `password_secret_wo_version` (Number, Deprecated) Deprecated. This version has no effect.
 - `password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
 - `password_wo_version` (Number) The write-only version of the attribute.
 - `pruning` (Boolean) Set the administrative domain to permit pruning
