@@ -232,13 +232,7 @@ func (data KeyChain) addToBodyXML(ctx context.Context, config KeyChain, body net
 			if !item.KeyStringEncryption.IsNull() && !item.KeyStringEncryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "key-string/encryption", item.KeyStringEncryption.ValueString())
 			}
-			if !item.KeyStringKey.IsNull() && !item.KeyStringKey.IsUnknown() {
-				if !configItem.KeyStringKeyWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "key-string/key", configItem.KeyStringKeyWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "key-string/key", item.KeyStringKey.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "key-string/key", item.KeyStringKey, configItem.KeyStringKeyWO)
 			if !item.AcceptLifetimeLocal.IsNull() && !item.AcceptLifetimeLocal.IsUnknown() {
 				if item.AcceptLifetimeLocal.ValueBool() {
 					cBody = helpers.SetFromXPath(cBody, "accept-lifetime/lifetime-group-v1/local", "")
@@ -1131,7 +1125,7 @@ func (data *KeyChain) addDeletedItemsXML(ctx context.Context, state KeyChain, bo
 				if !state.Keys[i].AcceptLifetimeLocal.IsNull() && data.Keys[j].AcceptLifetimeLocal.IsNull() {
 					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/accept-lifetime/lifetime-group-v1/local", predicates))
 				}
-				if !state.Keys[i].KeyStringKey.IsNull() && data.Keys[j].KeyStringKey.IsNull() {
+				if !state.Keys[i].KeyStringKey.IsNull() && data.Keys[j].KeyStringKey.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/key%v/key-string/key", predicates)) {
 					removePathsKeys = append(removePathsKeys, fmt.Sprintf(state.getXPath()+"/key%v/key-string/key", predicates))
 				}
 				if !state.Keys[i].KeyStringEncryption.IsNull() && data.Keys[j].KeyStringEncryption.IsNull() {

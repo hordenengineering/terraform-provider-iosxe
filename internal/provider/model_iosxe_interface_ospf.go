@@ -268,13 +268,7 @@ func (data InterfaceOSPF) addToBodyXML(ctx context.Context, config InterfaceOSPF
 			if !item.Id.IsNull() && !item.Id.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "id", strconv.FormatInt(item.Id.ValueInt64(), 10))
 			}
-			if !item.Md5AuthKey.IsNull() && !item.Md5AuthKey.IsUnknown() {
-				if !configItem.Md5AuthKeyWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "md5/auth-key", configItem.Md5AuthKeyWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "md5/auth-key", item.Md5AuthKey.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "md5/auth-key", item.Md5AuthKey, configItem.Md5AuthKeyWO)
 			if !item.Md5AuthType.IsNull() && !item.Md5AuthType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "md5/auth-type", strconv.FormatInt(item.Md5AuthType.ValueInt64(), 10))
 			}
@@ -677,7 +671,7 @@ func (data *InterfaceOSPF) addDeletedItemsXML(ctx context.Context, state Interfa
 				found = false
 			}
 			if found {
-				if !state.MessageDigestKeys[i].Md5AuthKey.IsNull() && data.MessageDigestKeys[j].Md5AuthKey.IsNull() {
+				if !state.MessageDigestKeys[i].Md5AuthKey.IsNull() && data.MessageDigestKeys[j].Md5AuthKey.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/message-digest-key%v/md5/auth-key", predicates)) {
 					removePathsMessageDigestKeys = append(removePathsMessageDigestKeys, fmt.Sprintf(state.getXPath()+"/message-digest-key%v/md5/auth-key", predicates))
 				}
 				break

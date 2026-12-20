@@ -361,26 +361,14 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 	if !data.AuthenticationPasswordType.IsNull() && !data.AuthenticationPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/encryption", data.AuthenticationPasswordType.ValueString())
 	}
-	if !data.AuthenticationPassword.IsNull() && !data.AuthenticationPassword.IsUnknown() {
-		if !config.AuthenticationPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", config.AuthenticationPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", data.AuthenticationPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", data.AuthenticationPassword, config.AuthenticationPasswordWO)
 	if !data.AuthenticationRealmUsername.IsNull() && !data.AuthenticationRealmUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/username", data.AuthenticationRealmUsername.ValueString())
 	}
 	if !data.AuthenticationRealmPasswordType.IsNull() && !data.AuthenticationRealmPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/encryption", data.AuthenticationRealmPasswordType.ValueString())
 	}
-	if !data.AuthenticationRealmPassword.IsNull() && !data.AuthenticationRealmPassword.IsUnknown() {
-		if !config.AuthenticationRealmPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", config.AuthenticationRealmPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", data.AuthenticationRealmPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", data.AuthenticationRealmPassword, config.AuthenticationRealmPasswordWO)
 	if !data.AuthenticationRealm.IsNull() && !data.AuthenticationRealm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/realm", data.AuthenticationRealm.ValueString())
 	}
@@ -405,13 +393,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/encryption", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/password-string", item.Password, configItem.PasswordWO)
 			if !item.Realm.IsNull() && !item.Realm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "realm", item.Realm.ValueString())
 			}
@@ -437,13 +419,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/encryption", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/password-string", item.Password, configItem.PasswordWO)
 			if !item.Realm.IsNull() && !item.Realm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "realm", item.Realm.ValueString())
 			}
@@ -454,13 +430,7 @@ func (data SIPUA) addToBodyXML(ctx context.Context, config SIPUA, body netconf.B
 	if !data.CredentialsDhcpPasswordType.IsNull() && !data.CredentialsDhcpPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/credentials/dhcp/password/encryption", data.CredentialsDhcpPasswordType.ValueString())
 	}
-	if !data.CredentialsDhcpPassword.IsNull() && !data.CredentialsDhcpPassword.IsUnknown() {
-		if !config.CredentialsDhcpPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/credentials/dhcp/password/password-string", config.CredentialsDhcpPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/credentials/dhcp/password/password-string", data.CredentialsDhcpPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/credentials/dhcp/password/password-string", data.CredentialsDhcpPassword, config.CredentialsDhcpPasswordWO)
 	if !data.CredentialsDhcpRealm.IsNull() && !data.CredentialsDhcpRealm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/credentials/dhcp/realm", data.CredentialsDhcpRealm.ValueString())
 	}
@@ -1443,7 +1413,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.CredentialsDhcpRealm.IsNull() && data.CredentialsDhcpRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/credentials/dhcp/realm")
 	}
-	if !state.CredentialsDhcpPassword.IsNull() && data.CredentialsDhcpPassword.IsNull() {
+	if !state.CredentialsDhcpPassword.IsNull() && data.CredentialsDhcpPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/credentials/dhcp/password/password-string") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/credentials/dhcp/password/password-string")
 	}
 	if !state.CredentialsDhcpPasswordType.IsNull() && data.CredentialsDhcpPasswordType.IsNull() {
@@ -1476,7 +1446,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 				if !state.CredentialsUsernames[i].Realm.IsNull() && data.CredentialsUsernames[j].Realm.IsNull() {
 					removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/realm", predicates))
 				}
-				if !state.CredentialsUsernames[i].Password.IsNull() && data.CredentialsUsernames[j].Password.IsNull() {
+				if !state.CredentialsUsernames[i].Password.IsNull() && data.CredentialsUsernames[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/password-string", predicates)) {
 					removePathsCredentialsUsernames = append(removePathsCredentialsUsernames, fmt.Sprintf(state.getXPath()+"/credentials/username-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsUsernames[i].PasswordType.IsNull() && data.CredentialsUsernames[j].PasswordType.IsNull() {
@@ -1517,7 +1487,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 				if !state.CredentialsNumbers[i].Realm.IsNull() && data.CredentialsNumbers[j].Realm.IsNull() {
 					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
 				}
-				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() {
+				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates)) {
 					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsNumbers[i].PasswordType.IsNull() && data.CredentialsNumbers[j].PasswordType.IsNull() {
@@ -1537,7 +1507,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.AuthenticationRealm.IsNull() && data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/realm")
 	}
-	if !state.AuthenticationRealmPassword.IsNull() && data.AuthenticationRealmPassword.IsNull() {
+	if !state.AuthenticationRealmPassword.IsNull() && data.AuthenticationRealmPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/authentication/auth-with-realm/password/password-string") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/password/password-string")
 	}
 	if !state.AuthenticationRealmPasswordType.IsNull() && data.AuthenticationRealmPasswordType.IsNull() {
@@ -1546,7 +1516,7 @@ func (data *SIPUA) addDeletedItemsXML(ctx context.Context, state SIPUA, body str
 	if !state.AuthenticationRealmUsername.IsNull() && data.AuthenticationRealmUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/username")
 	}
-	if !state.AuthenticationPassword.IsNull() && data.AuthenticationPassword.IsNull() {
+	if !state.AuthenticationPassword.IsNull() && data.AuthenticationPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/authentication/username-password/password/password-string") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/username-password/password/password-string")
 	}
 	if !state.AuthenticationPasswordType.IsNull() && data.AuthenticationPasswordType.IsNull() {

@@ -360,6 +360,12 @@ func HasWriteOnlyId(attributes []YamlConfigAttribute) bool {
 	return false
 }
 
+// RequiredWithWriteOnly reports whether either form of a mandatory value satisfies the schema.
+// Keys and references still need their regular values to identify the managed object.
+func (a YamlConfigAttribute) RequiredWithWriteOnly() bool {
+	return a.Mandatory && a.Sensitive && a.Type == "String" && !a.Id && !a.Reference
+}
+
 // Templating helper function to check if any attribute is sensitive (recursive)
 func HasSensitiveAttr(attributes []YamlConfigAttribute) bool {
 	for _, attr := range attributes {

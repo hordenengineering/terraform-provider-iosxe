@@ -139,13 +139,7 @@ func (data Radius) addToBodyXML(ctx context.Context, config Radius, body netconf
 	if !data.Retransmit.IsNull() && !data.Retransmit.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/retransmit", strconv.FormatInt(data.Retransmit.ValueInt64(), 10))
 	}
-	if !data.Key.IsNull() && !data.Key.IsUnknown() {
-		if !config.KeyWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/key/key", config.KeyWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/key/key", data.Key.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/key/key", data.Key, config.KeyWO)
 	if !data.KeyEncryption.IsNull() && !data.KeyEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/key/encryption", data.KeyEncryption.ValueString())
 	}
@@ -176,13 +170,7 @@ func (data Radius) addToBodyXML(ctx context.Context, config Radius, body netconf
 	if !data.AutomateTesterIdleTime.IsNull() && !data.AutomateTesterIdleTime.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/automate-tester/idle-time-config", strconv.FormatInt(data.AutomateTesterIdleTime.ValueInt64(), 10))
 	}
-	if !data.PacKey.IsNull() && !data.PacKey.IsUnknown() {
-		if !config.PacKeyWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/pac/key/key", config.PacKeyWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/pac/key/key", data.PacKey.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/pac/key/key", data.PacKey, config.PacKeyWO)
 	if !data.PacKeyEncryption.IsNull() && !data.PacKeyEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/pac/key/encryption", data.PacKeyEncryption.ValueString())
 	}
@@ -382,7 +370,7 @@ func (data *Radius) addDeletedItemsXML(ctx context.Context, state Radius, body s
 	if !state.PacKeyEncryption.IsNull() && data.PacKeyEncryption.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key")
 	}
-	if !state.PacKey.IsNull() && data.PacKey.IsNull() {
+	if !state.PacKey.IsNull() && data.PacKey.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/pac/key/key") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key")
 	}
 	if !state.AutomateTesterIdleTime.IsNull() && data.AutomateTesterIdleTime.IsNull() {
@@ -403,7 +391,7 @@ func (data *Radius) addDeletedItemsXML(ctx context.Context, state Radius, body s
 	if !state.KeyEncryption.IsNull() && data.KeyEncryption.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/key/encryption")
 	}
-	if !state.Key.IsNull() && data.Key.IsNull() {
+	if !state.Key.IsNull() && data.Key.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/key/key") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/key")
 	}
 	if !state.Retransmit.IsNull() && data.Retransmit.IsNull() {

@@ -523,7 +523,6 @@ Required:
 
 - `grpname` (String) Group to which the user belongs
 - `username` (String) Name of the user
-- `v3_auth_password` (String, Sensitive) Authentication password for user
 
 Optional:
 
@@ -533,7 +532,8 @@ Optional:
   - Range: `1`-`99`
 - `v3_auth_algorithm` (String) Use HMAC SHA/MD5 algorithm for authentication
   - Choices: `md5`, `sha`
-- `v3_auth_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute.
+- `v3_auth_password` (String, Sensitive) Authentication password for user
+- `v3_auth_password_wo` (String, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) The write-only value of the attribute. Supply either `v3_auth_password` or `v3_auth_password_wo`.
 - `v3_auth_password_wo_version` (Number) The write-only version of the attribute.
 - `v3_auth_priv_aes_access_acl_name` (String) Access-list name
 - `v3_auth_priv_aes_access_ipv6_acl` (String) Specify IPv6 Named Access-List

@@ -296,13 +296,7 @@ func (data WirelessWLANProfile) addToBodyXML(ctx context.Context, config Wireles
 	if !data.SecurityWpaPskKeyEncryption.IsNull() && !data.SecurityWpaPskKeyEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/psk-type", data.SecurityWpaPskKeyEncryption.ValueString())
 	}
-	if !data.SecurityWpaPskKey.IsNull() && !data.SecurityWpaPskKey.IsUnknown() {
-		if !config.SecurityWpaPskKeyWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/psk", config.SecurityWpaPskKeyWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/psk", data.SecurityWpaPskKey.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/psk", data.SecurityWpaPskKey, config.SecurityWpaPskKeyWO)
 	if !data.SecurityDot1xAuthenticationList.IsNull() && !data.SecurityDot1xAuthenticationList.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication-list", data.SecurityDot1xAuthenticationList.ValueString())
 	}
@@ -1440,7 +1434,7 @@ func (data *WirelessWLANProfile) addDeletedItemsXML(ctx context.Context, state W
 	if !state.SecurityDot1xAuthenticationList.IsNull() && data.SecurityDot1xAuthenticationList.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication-list")
 	}
-	if !state.SecurityWpaPskKey.IsNull() && data.SecurityWpaPskKey.IsNull() {
+	if !state.SecurityWpaPskKey.IsNull() && data.SecurityWpaPskKey.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/psk") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/psk")
 	}
 	if !state.SecurityWpaPskKeyEncryption.IsNull() && data.SecurityWpaPskKeyEncryption.IsNull() {

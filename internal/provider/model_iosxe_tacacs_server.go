@@ -128,13 +128,7 @@ func (data TACACSServer) addToBodyXML(ctx context.Context, config TACACSServer, 
 	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:key/encryption", data.Encryption.ValueString())
 	}
-	if !data.Key.IsNull() && !data.Key.IsUnknown() {
-		if !config.KeyWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:key/key", config.KeyWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:key/key", data.Key.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:key/key", data.Key, config.KeyWO)
 	if !data.AttributeAllowUnknown.IsNull() && !data.AttributeAllowUnknown.IsUnknown() {
 		if data.AttributeAllowUnknown.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-aaa:attribute/allow/unknown", "")
@@ -274,7 +268,7 @@ func (data *TACACSServer) addDeletedItemsXML(ctx context.Context, state TACACSSe
 	if !state.AttributeAllowUnknown.IsNull() && data.AttributeAllowUnknown.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:attribute/allow/unknown")
 	}
-	if !state.Key.IsNull() && data.Key.IsNull() {
+	if !state.Key.IsNull() && data.Key.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/Cisco-IOS-XE-aaa:key/key") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-aaa:key")
 	}
 	if !state.Encryption.IsNull() && data.Encryption.IsNull() {

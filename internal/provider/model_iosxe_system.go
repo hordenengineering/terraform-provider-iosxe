@@ -908,13 +908,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 	if !data.IpSftpPasswordEncryption.IsNull() && !data.IpSftpPasswordEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/sftp/password/encryption", data.IpSftpPasswordEncryption.ValueString())
 	}
-	if !data.IpSftpPassword.IsNull() && !data.IpSftpPassword.IsUnknown() {
-		if !config.IpSftpPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/ip/sftp/password/password-text", config.IpSftpPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/ip/sftp/password/password-text", data.IpSftpPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/ip/sftp/password/password-text", data.IpSftpPassword, config.IpSftpPasswordWO)
 	if !data.IpSshVersion.IsNull() && !data.IpSshVersion.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/ip/ssh/ssh-version", data.IpSshVersion.ValueString())
 	}
@@ -1086,13 +1080,7 @@ func (data System) addToBodyXML(ctx context.Context, config System, body netconf
 		}
 		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/boot/system/bootfile/filename-list-ordered-by-user", BootSystemBootfilesFragments)
 	}
-	if !data.EnableSecret.IsNull() && !data.EnableSecret.IsUnknown() {
-		if !config.EnableSecretWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/enable/secret/secret", config.EnableSecretWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/enable/secret/secret", data.EnableSecret.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/enable/secret/secret", data.EnableSecret, config.EnableSecretWO)
 	if !data.EnableSecretType.IsNull() && !data.EnableSecretType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/enable/secret/type", data.EnableSecretType.ValueString())
 	}
@@ -4700,7 +4688,7 @@ func (data *System) addDeletedItemsXML(ctx context.Context, state System, body s
 	if !state.EnableSecretType.IsNull() && data.EnableSecretType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/enable/secret/type")
 	}
-	if !state.EnableSecret.IsNull() && data.EnableSecret.IsNull() {
+	if !state.EnableSecret.IsNull() && data.EnableSecret.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/enable/secret/secret") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/enable/secret")
 	}
 	var removePathsBootSystemBootfiles []string
@@ -5021,7 +5009,7 @@ func (data *System) addDeletedItemsXML(ctx context.Context, state System, body s
 	if !state.IpSshVersion.IsNull() && data.IpSshVersion.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/ssh/ssh-version")
 	}
-	if !state.IpSftpPassword.IsNull() && data.IpSftpPassword.IsNull() {
+	if !state.IpSftpPassword.IsNull() && data.IpSftpPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/ip/sftp/password/password-text") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/ip/sftp/password")
 	}
 	if !state.IpSftpPasswordEncryption.IsNull() && data.IpSftpPasswordEncryption.IsNull() {

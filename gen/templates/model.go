@@ -262,6 +262,9 @@ func (data {{camelCase .Name}}) toBodyXML(ctx context.Context, config {{camelCas
 func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camelCase .Name}}, body netconf.Body) netconf.Body {
 	{{- range (xpathAttributes .Attributes)}}
 	{{- if and (not .Reference) (ne .Type "List") (ne .Type "Set")}}
+	{{- if and .Sensitive (eq .Type "String")}}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath() + "/{{.XPath}}", data.{{toGoName .TfName}}, config.{{toGoName .TfName}}WO)
+	{{- else}}
 	if !data.{{toGoName .TfName}}.IsNull() && !data.{{toGoName .TfName}}.IsUnknown() {
 		{{- if eq .Type "Int64"}}
 		body = helpers.SetFromXPath(body, data.getXPath() + "/{{.XPath}}", strconv.FormatInt(data.{{toGoName .TfName}}.ValueInt64(), 10))
@@ -276,15 +279,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 		{{- else if and (eq .Type "Bool") (eq .TypeYangBool "boolean")}}
 		body = helpers.SetFromXPath(body, data.getXPath() + "/{{.XPath}}", data.{{toGoName .TfName}}.ValueBool())
 		{{- else if eq .Type "String"}}
-		{{- if .Sensitive}}
-		if !config.{{toGoName .TfName}}WO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath() + "/{{.XPath}}", config.{{toGoName .TfName}}WO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath() + "/{{.XPath}}", data.{{toGoName .TfName}}.ValueString())
-		}
-		{{- else}}
 		body = helpers.SetFromXPath(body, data.getXPath() + "/{{.XPath}}", data.{{toGoName .TfName}}.ValueString())
-		{{- end}}
 		{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 		var values []string
 		data.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
@@ -295,6 +290,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 		body = helpers.AppendFromXPathMulti(body, data.getXPath() + "/{{.XPath}}", values)
 		{{- end}}
 	}
+	{{- end}}
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $listGoName := toGoName .TfName }}
 	if len(data.{{toGoName .TfName}}) > 0 {
@@ -313,6 +309,9 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 			cBody := netconf.Body{}
 			{{- range (xpathAttributes .Attributes)}}
 			{{- if and (ne .Type "List") (ne .Type "Set")}}
+			{{- if and .Sensitive (eq .Type "String")}}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "{{.XPath}}", item.{{toGoName .TfName}}, configItem.{{toGoName .TfName}}WO)
+			{{- else}}
 			if !item.{{toGoName .TfName}}.IsNull() && !item.{{toGoName .TfName}}.IsUnknown() {
 				{{- if eq .Type "Int64"}}
 				cBody = helpers.SetFromXPath(cBody, "{{.XPath}}", strconv.FormatInt(item.{{toGoName .TfName}}.ValueInt64(), 10))
@@ -327,15 +326,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 				{{- else if and (eq .Type "Bool") (eq .TypeYangBool "boolean")}}
 				cBody = helpers.SetFromXPath(cBody, "{{.XPath}}", item.{{toGoName .TfName}}.ValueBool())
 				{{- else if eq .Type "String"}}
-				{{- if .Sensitive}}
-				if !configItem.{{toGoName .TfName}}WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "{{.XPath}}", configItem.{{toGoName .TfName}}WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "{{.XPath}}", item.{{toGoName .TfName}}.ValueString())
-				}
-				{{- else}}
 				cBody = helpers.SetFromXPath(cBody, "{{.XPath}}", item.{{toGoName .TfName}}.ValueString())
-				{{- end}}
 				{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 				var values []string
 				item.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
@@ -346,6 +337,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 				cBody = helpers.AppendFromXPathMulti(cBody, "{{.XPath}}", values)
 				{{- end}}
 			}
+			{{- end}}
 			{{- else if or (eq .Type "List") (eq .Type "Set")}}
 			{{- $clistGoName := toGoName .TfName }}
 			if len(item.{{toGoName .TfName}}) > 0 {
@@ -395,6 +387,9 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 						ccBody = helpers.SetRawFromXPathMulti(ccBody, "{{.XPath}}", {{$ccclistGoName}}Fragments)
 					}
 					{{- else}}
+					{{- if and .Sensitive (eq .Type "String")}}
+					ccBody = helpers.SetSensitiveStringFromXPath(ccBody, "{{.XPath}}", citem.{{toGoName .TfName}}, cConfigItem.{{toGoName .TfName}}WO)
+					{{- else}}
 					if !citem.{{toGoName .TfName}}.IsNull() && !citem.{{toGoName .TfName}}.IsUnknown() {
 						{{- if eq .Type "Int64"}}
 						ccBody = helpers.SetFromXPath(ccBody, "{{.XPath}}", strconv.FormatInt(citem.{{toGoName .TfName}}.ValueInt64(), 10))
@@ -409,15 +404,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 						{{- else if and (eq .Type "Bool") (eq .TypeYangBool "boolean")}}
 						ccBody = helpers.SetFromXPath(ccBody, "{{.XPath}}", citem.{{toGoName .TfName}}.ValueBool())
 						{{- else if eq .Type "String"}}
-						{{- if .Sensitive}}
-						if !cConfigItem.{{toGoName .TfName}}WO.IsNull() {
-							ccBody = helpers.SetFromXPath(ccBody, "{{.XPath}}", cConfigItem.{{toGoName .TfName}}WO.ValueString())
-						} else {
-							ccBody = helpers.SetFromXPath(ccBody, "{{.XPath}}", citem.{{toGoName .TfName}}.ValueString())
-						}
-						{{- else}}
 						ccBody = helpers.SetFromXPath(ccBody, "{{.XPath}}", citem.{{toGoName .TfName}}.ValueString())
-						{{- end}}
 						{{- else if or (eq .Type "StringList") (eq .Type "StringSet")}}
 						var values []string
 						citem.{{toGoName .TfName}}.ElementsAs(ctx, &values, false)
@@ -428,6 +415,7 @@ func (data {{camelCase .Name}}) addToBodyXML(ctx context.Context, config {{camel
 						ccBody = helpers.AppendFromXPathMulti(ccBody, "{{.XPath}}", values)
 						{{- end}}
 					}
+					{{- end}}
 					{{- end}}
 					{{- end}}
 					{{$clistGoName}}Fragments = append({{$clistGoName}}Fragments, ccBody.Res())
@@ -1130,7 +1118,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
-	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull() {
+	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, state.getXPath()+"/{{.XPath}}"){{end}} {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{getDeletePath .}}")
 	}
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
@@ -1196,7 +1184,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 					}
 				}
 				{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
-				if !state.{{$list}}[i].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{toGoName .TfName}}.IsNull() {
+				if !state.{{$list}}[i].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{.XPath}}", predicates)){{end}} {
 					removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{getDeletePath .}}", predicates))
 				}
 				{{- else if or (eq .Type "List") (eq .Type "Set")}}
@@ -1261,7 +1249,7 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 								}
 							}
 							{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
-							if !state.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{$clist}}[cj].{{toGoName .TfName}}.IsNull() {
+							if !state.{{$list}}[i].{{$clist}}[ci].{{toGoName .TfName}}.IsNull() && data.{{$list}}[j].{{$clist}}[cj].{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{.XPath}}", predicates, cpredicates)){{end}} {
 								removePaths{{$list}} = append(removePaths{{$list}}, fmt.Sprintf(state.getXPath()+"/{{$xpath}}%v/{{$cXpath}}%v/{{getDeletePath .}}", predicates, cpredicates))
 							}
 							{{- end}}

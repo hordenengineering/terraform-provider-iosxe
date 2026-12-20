@@ -599,26 +599,14 @@ func (data VoiceClassTenant) addToBodyXML(ctx context.Context, config VoiceClass
 	if !data.AuthenticationPasswordType.IsNull() && !data.AuthenticationPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/encryption", data.AuthenticationPasswordType.ValueString())
 	}
-	if !data.AuthenticationPassword.IsNull() && !data.AuthenticationPassword.IsUnknown() {
-		if !config.AuthenticationPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", config.AuthenticationPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", data.AuthenticationPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/authentication/username-password/password/password-string", data.AuthenticationPassword, config.AuthenticationPasswordWO)
 	if !data.AuthenticationRealmUsername.IsNull() && !data.AuthenticationRealmUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/username", data.AuthenticationRealmUsername.ValueString())
 	}
 	if !data.AuthenticationRealmPasswordType.IsNull() && !data.AuthenticationRealmPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/encryption", data.AuthenticationRealmPasswordType.ValueString())
 	}
-	if !data.AuthenticationRealmPassword.IsNull() && !data.AuthenticationRealmPassword.IsUnknown() {
-		if !config.AuthenticationRealmPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", config.AuthenticationRealmPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", data.AuthenticationRealmPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/password/password-string", data.AuthenticationRealmPassword, config.AuthenticationRealmPasswordWO)
 	if !data.AuthenticationRealm.IsNull() && !data.AuthenticationRealm.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/authentication/auth-with-realm/realm", data.AuthenticationRealm.ValueString())
 	}
@@ -643,13 +631,7 @@ func (data VoiceClassTenant) addToBodyXML(ctx context.Context, config VoiceClass
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/encryption", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/password-string", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/password-string", item.Password, configItem.PasswordWO)
 			if !item.Realm.IsNull() && !item.Realm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "realm", item.Realm.ValueString())
 			}
@@ -2019,7 +2001,7 @@ func (data *VoiceClassTenant) addDeletedItemsXML(ctx context.Context, state Voic
 				if !state.CredentialsNumbers[i].Realm.IsNull() && data.CredentialsNumbers[j].Realm.IsNull() {
 					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/realm", predicates))
 				}
-				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() {
+				if !state.CredentialsNumbers[i].Password.IsNull() && data.CredentialsNumbers[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates)) {
 					removePathsCredentialsNumbers = append(removePathsCredentialsNumbers, fmt.Sprintf(state.getXPath()+"/credentials/number-list%v/password/password-string", predicates))
 				}
 				if !state.CredentialsNumbers[i].PasswordType.IsNull() && data.CredentialsNumbers[j].PasswordType.IsNull() {
@@ -2039,7 +2021,7 @@ func (data *VoiceClassTenant) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.AuthenticationRealm.IsNull() && data.AuthenticationRealm.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/realm")
 	}
-	if !state.AuthenticationRealmPassword.IsNull() && data.AuthenticationRealmPassword.IsNull() {
+	if !state.AuthenticationRealmPassword.IsNull() && data.AuthenticationRealmPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/authentication/auth-with-realm/password/password-string") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/password/password-string")
 	}
 	if !state.AuthenticationRealmPasswordType.IsNull() && data.AuthenticationRealmPasswordType.IsNull() {
@@ -2048,7 +2030,7 @@ func (data *VoiceClassTenant) addDeletedItemsXML(ctx context.Context, state Voic
 	if !state.AuthenticationRealmUsername.IsNull() && data.AuthenticationRealmUsername.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/auth-with-realm/username")
 	}
-	if !state.AuthenticationPassword.IsNull() && data.AuthenticationPassword.IsNull() {
+	if !state.AuthenticationPassword.IsNull() && data.AuthenticationPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/authentication/username-password/password/password-string") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/authentication/username-password/password/password-string")
 	}
 	if !state.AuthenticationPasswordType.IsNull() && data.AuthenticationPasswordType.IsNull() {

@@ -172,13 +172,7 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 	if !data.SxpDefaultPasswordType.IsNull() && !data.SxpDefaultPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/type", data.SxpDefaultPasswordType.ValueString())
 	}
-	if !data.SxpDefaultPassword.IsNull() && !data.SxpDefaultPassword.IsUnknown() {
-		if !config.SxpDefaultPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/secret", config.SxpDefaultPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/secret", data.SxpDefaultPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/secret", data.SxpDefaultPassword, config.SxpDefaultPasswordWO)
 	if !data.SxpRetryPeriod.IsNull() && !data.SxpRetryPeriod.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-cts:sxp/retry/period", strconv.FormatInt(data.SxpRetryPeriod.ValueInt64(), 10))
 	}
@@ -200,13 +194,7 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 			if !item.SourceIp.IsNull() && !item.SourceIp.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "source", item.SourceIp.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password", item.Password, configItem.PasswordWO)
 			if !item.ConnectionMode.IsNull() && !item.ConnectionMode.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "mode", item.ConnectionMode.ValueString())
 			}
@@ -247,13 +235,7 @@ func (data CTS) addToBodyXML(ctx context.Context, config CTS, body netconf.Body)
 			if !item.SourceIp.IsNull() && !item.SourceIp.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "source", item.SourceIp.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password", item.Password, configItem.PasswordWO)
 			if !item.ConnectionMode.IsNull() && !item.ConnectionMode.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "mode", item.ConnectionMode.ValueString())
 			}
@@ -794,7 +776,7 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 				if !state.SxpConnectionPeersIpv4Vrf[i].ConnectionMode.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].ConnectionMode.IsNull() {
 					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/mode", predicates))
 				}
-				if !state.SxpConnectionPeersIpv4Vrf[i].Password.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].Password.IsNull() {
+				if !state.SxpConnectionPeersIpv4Vrf[i].Password.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/password", predicates)) {
 					removePathsSxpConnectionPeersIpv4Vrf = append(removePathsSxpConnectionPeersIpv4Vrf, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-with-vrf%v/password", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4Vrf[i].SourceIp.IsNull() && data.SxpConnectionPeersIpv4Vrf[j].SourceIp.IsNull() {
@@ -844,7 +826,7 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 				if !state.SxpConnectionPeersIpv4[i].ConnectionMode.IsNull() && data.SxpConnectionPeersIpv4[j].ConnectionMode.IsNull() {
 					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/mode", predicates))
 				}
-				if !state.SxpConnectionPeersIpv4[i].Password.IsNull() && data.SxpConnectionPeersIpv4[j].Password.IsNull() {
+				if !state.SxpConnectionPeersIpv4[i].Password.IsNull() && data.SxpConnectionPeersIpv4[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/password", predicates)) {
 					removePathsSxpConnectionPeersIpv4 = append(removePathsSxpConnectionPeersIpv4, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-cts:sxp/connection/peer/ipv4-no-vrf%v/password", predicates))
 				}
 				if !state.SxpConnectionPeersIpv4[i].SourceIp.IsNull() && data.SxpConnectionPeersIpv4[j].SourceIp.IsNull() {
@@ -861,7 +843,7 @@ func (data *CTS) addDeletedItemsXML(ctx context.Context, state CTS, body string)
 	if !state.SxpRetryPeriod.IsNull() && data.SxpRetryPeriod.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cts:sxp/retry/period")
 	}
-	if !state.SxpDefaultPassword.IsNull() && data.SxpDefaultPassword.IsNull() {
+	if !state.SxpDefaultPassword.IsNull() && data.SxpDefaultPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/secret") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-cts:sxp/default/password/secret")
 	}
 	if !state.SxpDefaultPasswordType.IsNull() && data.SxpDefaultPasswordType.IsNull() {

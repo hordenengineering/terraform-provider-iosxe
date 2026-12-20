@@ -271,13 +271,7 @@ func (data BGPNeighbor) addToBodyXML(ctx context.Context, config BGPNeighbor, bo
 	if !data.PasswordType.IsNull() && !data.PasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/password/enctype", strconv.FormatInt(data.PasswordType.ValueInt64(), 10))
 	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		if !config.PasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/text", config.PasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/text", data.Password.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/password/text", data.Password, config.PasswordWO)
 	if !data.PeerGroup.IsNull() && !data.PeerGroup.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/peer-group/peer-group-name", data.PeerGroup.ValueString())
 	}
@@ -873,7 +867,7 @@ func (data *BGPNeighbor) addDeletedItemsXML(ctx context.Context, state BGPNeighb
 	if !state.PeerGroup.IsNull() && data.PeerGroup.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/peer-group/peer-group-name")
 	}
-	if !state.Password.IsNull() && data.Password.IsNull() {
+	if !state.Password.IsNull() && data.Password.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
 	}
 	if !state.PasswordType.IsNull() && data.PasswordType.IsNull() {

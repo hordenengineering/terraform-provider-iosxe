@@ -252,23 +252,11 @@ func (data WirelessAPJoinProfile) addToBodyXML(ctx context.Context, config Wirel
 	if !data.MgmtuserUsername.IsNull() && !data.MgmtuserUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/username", data.MgmtuserUsername.ValueString())
 	}
-	if !data.MgmtuserPassword.IsNull() && !data.MgmtuserPassword.IsUnknown() {
-		if !config.MgmtuserPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/password", config.MgmtuserPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/password", data.MgmtuserPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/user-mgmt/password", data.MgmtuserPassword, config.MgmtuserPasswordWO)
 	if !data.MgmtuserPasswordType.IsNull() && !data.MgmtuserPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/password-type", data.MgmtuserPasswordType.ValueString())
 	}
-	if !data.MgmtuserSecret.IsNull() && !data.MgmtuserSecret.IsUnknown() {
-		if !config.MgmtuserSecretWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/secret", config.MgmtuserSecretWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/secret", data.MgmtuserSecret.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/user-mgmt/secret", data.MgmtuserSecret, config.MgmtuserSecretWO)
 	if !data.MgmtuserSecretType.IsNull() && !data.MgmtuserSecretType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/user-mgmt/secret-type", data.MgmtuserSecretType.ValueString())
 	}
@@ -347,13 +335,7 @@ func (data WirelessAPJoinProfile) addToBodyXML(ctx context.Context, config Wirel
 	if !data.Dot1xUsername.IsNull() && !data.Dot1xUsername.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/login-credentials/dot1x-username", data.Dot1xUsername.ValueString())
 	}
-	if !data.Dot1xPassword.IsNull() && !data.Dot1xPassword.IsUnknown() {
-		if !config.Dot1xPasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/login-credentials/dot1x-password", config.Dot1xPasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/login-credentials/dot1x-password", data.Dot1xPassword.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/login-credentials/dot1x-password", data.Dot1xPassword, config.Dot1xPasswordWO)
 	if !data.Dot1xPasswordType.IsNull() && !data.Dot1xPasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/login-credentials/dot1x-password-type", data.Dot1xPasswordType.ValueString())
 	}
@@ -1456,7 +1438,7 @@ func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state
 	if !state.Dot1xPasswordType.IsNull() && data.Dot1xPasswordType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/login-credentials/dot1x-password-type")
 	}
-	if !state.Dot1xPassword.IsNull() && data.Dot1xPassword.IsNull() {
+	if !state.Dot1xPassword.IsNull() && data.Dot1xPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/login-credentials/dot1x-password") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/login-credentials/dot1x-password")
 	}
 	if !state.Dot1xUsername.IsNull() && data.Dot1xUsername.IsNull() {
@@ -1537,13 +1519,13 @@ func (data *WirelessAPJoinProfile) addDeletedItemsXML(ctx context.Context, state
 	if !state.MgmtuserSecretType.IsNull() && data.MgmtuserSecretType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/user-mgmt/secret-type")
 	}
-	if !state.MgmtuserSecret.IsNull() && data.MgmtuserSecret.IsNull() {
+	if !state.MgmtuserSecret.IsNull() && data.MgmtuserSecret.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/user-mgmt/secret") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/user-mgmt/secret")
 	}
 	if !state.MgmtuserPasswordType.IsNull() && data.MgmtuserPasswordType.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/user-mgmt/password-type")
 	}
-	if !state.MgmtuserPassword.IsNull() && data.MgmtuserPassword.IsNull() {
+	if !state.MgmtuserPassword.IsNull() && data.MgmtuserPassword.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/user-mgmt/password") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/user-mgmt/password")
 	}
 	if !state.MgmtuserUsername.IsNull() && data.MgmtuserUsername.IsNull() {

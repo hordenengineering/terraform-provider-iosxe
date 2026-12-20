@@ -295,48 +295,12 @@ func (data NTP) addToBodyXML(ctx context.Context, config NTP, body netconf.Body)
 			if !item.Number.IsNull() && !item.Number.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "number", strconv.FormatInt(item.Number.ValueInt64(), 10))
 			}
-			if !item.Md5.IsNull() && !item.Md5.IsUnknown() {
-				if !configItem.Md5WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "md5-cfg", configItem.Md5WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "md5-cfg", item.Md5.ValueString())
-				}
-			}
-			if !item.CmacAes128.IsNull() && !item.CmacAes128.IsUnknown() {
-				if !configItem.CmacAes128WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "cmac-aes-128", configItem.CmacAes128WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "cmac-aes-128", item.CmacAes128.ValueString())
-				}
-			}
-			if !item.HmacSha1.IsNull() && !item.HmacSha1.IsUnknown() {
-				if !configItem.HmacSha1WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "hmac-sha1", configItem.HmacSha1WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "hmac-sha1", item.HmacSha1.ValueString())
-				}
-			}
-			if !item.HmacSha2256.IsNull() && !item.HmacSha2256.IsUnknown() {
-				if !configItem.HmacSha2256WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "hmac-sha2-256", configItem.HmacSha2256WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "hmac-sha2-256", item.HmacSha2256.ValueString())
-				}
-			}
-			if !item.Sha1.IsNull() && !item.Sha1.IsUnknown() {
-				if !configItem.Sha1WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "sha1", configItem.Sha1WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "sha1", item.Sha1.ValueString())
-				}
-			}
-			if !item.Sha2.IsNull() && !item.Sha2.IsUnknown() {
-				if !configItem.Sha2WO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "sha2", configItem.Sha2WO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "sha2", item.Sha2.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "md5-cfg", item.Md5, configItem.Md5WO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "cmac-aes-128", item.CmacAes128, configItem.CmacAes128WO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "hmac-sha1", item.HmacSha1, configItem.HmacSha1WO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "hmac-sha2-256", item.HmacSha2256, configItem.HmacSha2256WO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "sha1", item.Sha1, configItem.Sha1WO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "sha2", item.Sha2, configItem.Sha2WO)
 			if !item.EncryptionType.IsNull() && !item.EncryptionType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "encryption-type", strconv.FormatInt(item.EncryptionType.ValueInt64(), 10))
 			}
@@ -1803,22 +1767,22 @@ func (data *NTP) addDeletedItemsXML(ctx context.Context, state NTP, body string)
 				if !state.AuthenticationKeys[i].EncryptionType.IsNull() && data.AuthenticationKeys[j].EncryptionType.IsNull() {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/encryption-type", predicates))
 				}
-				if !state.AuthenticationKeys[i].Sha2.IsNull() && data.AuthenticationKeys[j].Sha2.IsNull() {
+				if !state.AuthenticationKeys[i].Sha2.IsNull() && data.AuthenticationKeys[j].Sha2.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha2", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha2", predicates))
 				}
-				if !state.AuthenticationKeys[i].Sha1.IsNull() && data.AuthenticationKeys[j].Sha1.IsNull() {
+				if !state.AuthenticationKeys[i].Sha1.IsNull() && data.AuthenticationKeys[j].Sha1.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha1", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/sha1", predicates))
 				}
-				if !state.AuthenticationKeys[i].HmacSha2256.IsNull() && data.AuthenticationKeys[j].HmacSha2256.IsNull() {
+				if !state.AuthenticationKeys[i].HmacSha2256.IsNull() && data.AuthenticationKeys[j].HmacSha2256.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha2-256", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha2-256", predicates))
 				}
-				if !state.AuthenticationKeys[i].HmacSha1.IsNull() && data.AuthenticationKeys[j].HmacSha1.IsNull() {
+				if !state.AuthenticationKeys[i].HmacSha1.IsNull() && data.AuthenticationKeys[j].HmacSha1.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha1", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/hmac-sha1", predicates))
 				}
-				if !state.AuthenticationKeys[i].CmacAes128.IsNull() && data.AuthenticationKeys[j].CmacAes128.IsNull() {
+				if !state.AuthenticationKeys[i].CmacAes128.IsNull() && data.AuthenticationKeys[j].CmacAes128.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/cmac-aes-128", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/cmac-aes-128", predicates))
 				}
-				if !state.AuthenticationKeys[i].Md5.IsNull() && data.AuthenticationKeys[j].Md5.IsNull() {
+				if !state.AuthenticationKeys[i].Md5.IsNull() && data.AuthenticationKeys[j].Md5.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/md5-cfg", predicates)) {
 					removePathsAuthenticationKeys = append(removePathsAuthenticationKeys, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-ntp:authentication-key%v/md5-cfg", predicates))
 				}
 				break

@@ -242,20 +242,8 @@ func (data InterfaceHSRP) addToBodyXML(ctx context.Context, config InterfaceHSRP
 			if !item.GroupNumber.IsNull() && !item.GroupNumber.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "group-number", strconv.FormatInt(item.GroupNumber.ValueInt64(), 10))
 			}
-			if !item.AuthenticationWord.IsNull() && !item.AuthenticationWord.IsUnknown() {
-				if !configItem.AuthenticationWordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "authentication/word", configItem.AuthenticationWordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "authentication/word", item.AuthenticationWord.ValueString())
-				}
-			}
-			if !item.AuthenticationText.IsNull() && !item.AuthenticationText.IsUnknown() {
-				if !configItem.AuthenticationTextWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "authentication/text", configItem.AuthenticationTextWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "authentication/text", item.AuthenticationText.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "authentication/word", item.AuthenticationWord, configItem.AuthenticationWordWO)
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "authentication/text", item.AuthenticationText, configItem.AuthenticationTextWO)
 			if !item.Follow.IsNull() && !item.Follow.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "follow", item.Follow.ValueString())
 			}
@@ -1083,10 +1071,10 @@ func (data *InterfaceHSRP) addDeletedItemsXML(ctx context.Context, state Interfa
 				if !state.StandbyList[i].Follow.IsNull() && data.StandbyList[j].Follow.IsNull() {
 					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/follow", predicates))
 				}
-				if !state.StandbyList[i].AuthenticationText.IsNull() && data.StandbyList[j].AuthenticationText.IsNull() {
+				if !state.StandbyList[i].AuthenticationText.IsNull() && data.StandbyList[j].AuthenticationText.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/text", predicates)) {
 					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/text", predicates))
 				}
-				if !state.StandbyList[i].AuthenticationWord.IsNull() && data.StandbyList[j].AuthenticationWord.IsNull() {
+				if !state.StandbyList[i].AuthenticationWord.IsNull() && data.StandbyList[j].AuthenticationWord.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/word", predicates)) {
 					removePathsStandbyList = append(removePathsStandbyList, fmt.Sprintf(state.getXPath()+"/standby-list%v/authentication/word", predicates))
 				}
 				break

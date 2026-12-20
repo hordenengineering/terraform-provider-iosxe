@@ -117,13 +117,7 @@ func (data TACACS) addToBodyXML(ctx context.Context, config TACACS, body netconf
 	if !data.Encryption.IsNull() && !data.Encryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/key/encryption", data.Encryption.ValueString())
 	}
-	if !data.Key.IsNull() && !data.Key.IsUnknown() {
-		if !config.KeyWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/key/key", config.KeyWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/key/key", data.Key.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/key/key", data.Key, config.KeyWO)
 	return body
 }
 
@@ -204,7 +198,7 @@ func (data *TACACSData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *TACACS) addDeletedItemsXML(ctx context.Context, state TACACS, body string) string {
 	b := netconf.NewBody(body)
-	if !state.Key.IsNull() && data.Key.IsNull() {
+	if !state.Key.IsNull() && data.Key.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/key/key") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/key")
 	}
 	if !state.Encryption.IsNull() && data.Encryption.IsNull() {

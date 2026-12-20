@@ -261,13 +261,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/type", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/secret", item.Password, configItem.PasswordWO)
 			if !item.EscapeCharacter.IsNull() && !item.EscapeCharacter.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "escape-character/char", item.EscapeCharacter.ValueString())
 			}
@@ -352,13 +346,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/type", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/secret", item.Password, configItem.PasswordWO)
 			if !item.LoginAuthentication.IsNull() && !item.LoginAuthentication.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "login/authentication", item.LoginAuthentication.ValueString())
 			}
@@ -487,13 +475,7 @@ func (data Line) addToBodyXML(ctx context.Context, config Line, body netconf.Bod
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/type", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/secret", item.Password, configItem.PasswordWO)
 			if !item.TransportOutputNone.IsNull() && !item.TransportOutputNone.IsUnknown() {
 				if item.TransportOutputNone.ValueBool() {
 					cBody = helpers.SetFromXPath(cBody, "transport/output/none", "")
@@ -1670,7 +1652,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 				if !state.Aux[i].EscapeCharacter.IsNull() && data.Aux[j].EscapeCharacter.IsNull() {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/escape-character/char", predicates))
 				}
-				if !state.Aux[i].Password.IsNull() && data.Aux[j].Password.IsNull() {
+				if !state.Aux[i].Password.IsNull() && data.Aux[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates)) {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/aux%v/password/secret", predicates))
 				}
 				if !state.Aux[i].PasswordType.IsNull() && data.Aux[j].PasswordType.IsNull() {
@@ -1829,7 +1811,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 				if !state.Vty[i].LoginAuthentication.IsNull() && data.Vty[j].LoginAuthentication.IsNull() {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/login/authentication", predicates))
 				}
-				if !state.Vty[i].Password.IsNull() && data.Vty[j].Password.IsNull() {
+				if !state.Vty[i].Password.IsNull() && data.Vty[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates)) {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/vty%v/password/secret", predicates))
 				}
 				if !state.Vty[i].PasswordType.IsNull() && data.Vty[j].PasswordType.IsNull() {
@@ -1950,7 +1932,7 @@ func (data *Line) addDeletedItemsXML(ctx context.Context, state Line, body strin
 				if !state.Console[i].EscapeCharacter.IsNull() && data.Console[j].EscapeCharacter.IsNull() {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/escape-character/char", predicates))
 				}
-				if !state.Console[i].Password.IsNull() && data.Console[j].Password.IsNull() {
+				if !state.Console[i].Password.IsNull() && data.Console[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates)) {
 					removePaths = append(removePaths, fmt.Sprintf(state.getXPath()+"/console%v/password/secret", predicates))
 				}
 				if !state.Console[i].PasswordType.IsNull() && data.Console[j].PasswordType.IsNull() {

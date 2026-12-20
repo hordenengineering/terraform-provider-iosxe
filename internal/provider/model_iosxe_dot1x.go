@@ -161,13 +161,7 @@ func (data Dot1x) addToBodyXML(ctx context.Context, config Dot1x, body netconf.B
 			if !item.PasswordType.IsNull() && !item.PasswordType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "password/type", item.PasswordType.ValueString())
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password/secret", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password/secret", item.Password, configItem.PasswordWO)
 			if !item.PkiTrustpoint.IsNull() && !item.PkiTrustpoint.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "pki-trustpoint", item.PkiTrustpoint.ValueString())
 			}
@@ -612,7 +606,7 @@ func (data *Dot1x) addDeletedItemsXML(ctx context.Context, state Dot1x, body str
 				if !state.Credentials[i].PkiTrustpoint.IsNull() && data.Credentials[j].PkiTrustpoint.IsNull() {
 					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/pki-trustpoint", predicates))
 				}
-				if !state.Credentials[i].Password.IsNull() && data.Credentials[j].Password.IsNull() {
+				if !state.Credentials[i].Password.IsNull() && data.Credentials[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/secret", predicates)) {
 					removePathsCredentials = append(removePathsCredentials, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-dot1x:credentials%v/password/secret", predicates))
 				}
 				if !state.Credentials[i].PasswordType.IsNull() && data.Credentials[j].PasswordType.IsNull() {

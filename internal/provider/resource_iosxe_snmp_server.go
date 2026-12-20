@@ -1304,13 +1304,16 @@ func (r *SNMPServerResource) Schema(ctx context.Context, req resource.SchemaRequ
 						},
 						"v3_auth_password": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("Authentication password for user").String,
-							Required:            true,
+							Optional:            true,
 							Sensitive:           true,
 						},
 						"v3_auth_password_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "The write-only value of the attribute. Supply either `v3_auth_password` or `v3_auth_password_wo`.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("v3_auth_password")),
+							},
 						},
 						"v3_auth_password_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",

@@ -133,13 +133,16 @@ func (r *MSDPResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 						},
 						"password": schema.StringAttribute{
 							MarkdownDescription: helpers.NewAttributeDescription("").String,
-							Required:            true,
+							Optional:            true,
 							Sensitive:           true,
 						},
 						"password_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "The write-only value of the attribute. Supply either `password` or `password_wo`.",
 							WriteOnly:           true,
 							Optional:            true,
+							Validators: []validator.String{
+								stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("password")),
+							},
 						},
 						"password_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",
@@ -205,13 +208,16 @@ func (r *MSDPResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 									},
 									"password": schema.StringAttribute{
 										MarkdownDescription: helpers.NewAttributeDescription("").String,
-										Required:            true,
+										Optional:            true,
 										Sensitive:           true,
 									},
 									"password_wo": schema.StringAttribute{
-										MarkdownDescription: "The write-only value of the attribute.",
+										MarkdownDescription: "The write-only value of the attribute. Supply either `password` or `password_wo`.",
 										WriteOnly:           true,
 										Optional:            true,
+										Validators: []validator.String{
+											stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("password")),
+										},
 									},
 									"password_wo_version": schema.Int64Attribute{
 										MarkdownDescription: "The write-only version of the attribute.",

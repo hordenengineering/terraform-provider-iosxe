@@ -155,13 +155,7 @@ func (data VTP) addToBodyXML(ctx context.Context, config VTP, body netconf.Body)
 			body = helpers.RemoveFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-vtp:interface/only")
 		}
 	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		if !config.PasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-vtp:password/password", config.PasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-vtp:password/password", data.Password.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-vtp:password/password", data.Password, config.PasswordWO)
 	if !data.PasswordHidden.IsNull() && !data.PasswordHidden.IsUnknown() {
 		if data.PasswordHidden.ValueBool() {
 			body = helpers.SetFromXPath(body, data.getXPath()+"/Cisco-IOS-XE-vtp:password/hidden", "")
@@ -806,7 +800,7 @@ func (data *VTP) addDeletedItemsXML(ctx context.Context, state VTP, body string)
 	if !state.PasswordHidden.IsNull() && data.PasswordHidden.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-vtp:password/hidden")
 	}
-	if !state.Password.IsNull() && data.Password.IsNull() {
+	if !state.Password.IsNull() && data.Password.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/Cisco-IOS-XE-vtp:password/password") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/Cisco-IOS-XE-vtp:password/password")
 	}
 	if !state.InterfaceOnly.IsNull() && data.InterfaceOnly.IsNull() {

@@ -117,23 +117,11 @@ func (data Username) addToBodyXML(ctx context.Context, config Username, body net
 	if !data.PasswordEncryption.IsNull() && !data.PasswordEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/password/encryption", data.PasswordEncryption.ValueString())
 	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		if !config.PasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/password", config.PasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/password", data.Password.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/password/password", data.Password, config.PasswordWO)
 	if !data.SecretEncryption.IsNull() && !data.SecretEncryption.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/secret/encryption", data.SecretEncryption.ValueString())
 	}
-	if !data.Secret.IsNull() && !data.Secret.IsUnknown() {
-		if !config.SecretWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/secret/secret", config.SecretWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/secret/secret", data.Secret.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/secret/secret", data.Secret, config.SecretWO)
 	return body
 }
 
@@ -215,13 +203,13 @@ func (data *UsernameData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 
 func (data *Username) addDeletedItemsXML(ctx context.Context, state Username, body string) string {
 	b := netconf.NewBody(body)
-	if !state.Secret.IsNull() && data.Secret.IsNull() {
+	if !state.Secret.IsNull() && data.Secret.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/secret/secret") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/secret/secret")
 	}
 	if !state.SecretEncryption.IsNull() && data.SecretEncryption.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/secret/encryption")
 	}
-	if !state.Password.IsNull() && data.Password.IsNull() {
+	if !state.Password.IsNull() && data.Password.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/password/password") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password/password")
 	}
 	if !state.PasswordEncryption.IsNull() && data.PasswordEncryption.IsNull() {

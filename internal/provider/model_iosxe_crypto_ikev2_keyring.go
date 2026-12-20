@@ -191,33 +191,15 @@ func (data CryptoIKEv2Keyring) addToBodyXML(ctx context.Context, config CryptoIK
 			if !item.PreSharedKeyLocalEncryption.IsNull() && !item.PreSharedKeyLocalEncryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "pre-shared-key/local-option/encryption", item.PreSharedKeyLocalEncryption.ValueString())
 			}
-			if !item.PreSharedKeyLocal.IsNull() && !item.PreSharedKeyLocal.IsUnknown() {
-				if !configItem.PreSharedKeyLocalWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/local-option/key", configItem.PreSharedKeyLocalWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/local-option/key", item.PreSharedKeyLocal.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "pre-shared-key/local-option/key", item.PreSharedKeyLocal, configItem.PreSharedKeyLocalWO)
 			if !item.PreSharedKeyRemoteEncryption.IsNull() && !item.PreSharedKeyRemoteEncryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "pre-shared-key/remote-option/encryption", item.PreSharedKeyRemoteEncryption.ValueString())
 			}
-			if !item.PreSharedKeyRemote.IsNull() && !item.PreSharedKeyRemote.IsUnknown() {
-				if !configItem.PreSharedKeyRemoteWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/remote-option/key", configItem.PreSharedKeyRemoteWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/remote-option/key", item.PreSharedKeyRemote.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "pre-shared-key/remote-option/key", item.PreSharedKeyRemote, configItem.PreSharedKeyRemoteWO)
 			if !item.PreSharedKeyEncryption.IsNull() && !item.PreSharedKeyEncryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "pre-shared-key/encryption", item.PreSharedKeyEncryption.ValueString())
 			}
-			if !item.PreSharedKey.IsNull() && !item.PreSharedKey.IsUnknown() {
-				if !configItem.PreSharedKeyWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/key", configItem.PreSharedKeyWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "pre-shared-key/key", item.PreSharedKey.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "pre-shared-key/key", item.PreSharedKey, configItem.PreSharedKeyWO)
 			PeersFragments = append(PeersFragments, cBody.Res())
 		}
 		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/peer", PeersFragments)
@@ -471,19 +453,19 @@ func (data *CryptoIKEv2Keyring) addDeletedItemsXML(ctx context.Context, state Cr
 				found = false
 			}
 			if found {
-				if !state.Peers[i].PreSharedKey.IsNull() && data.Peers[j].PreSharedKey.IsNull() {
+				if !state.Peers[i].PreSharedKey.IsNull() && data.Peers[j].PreSharedKey.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/key", predicates)) {
 					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/key", predicates))
 				}
 				if !state.Peers[i].PreSharedKeyEncryption.IsNull() && data.Peers[j].PreSharedKeyEncryption.IsNull() {
 					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/encryption", predicates))
 				}
-				if !state.Peers[i].PreSharedKeyRemote.IsNull() && data.Peers[j].PreSharedKeyRemote.IsNull() {
+				if !state.Peers[i].PreSharedKeyRemote.IsNull() && data.Peers[j].PreSharedKeyRemote.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/remote-option/key", predicates)) {
 					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/remote-option/key", predicates))
 				}
 				if !state.Peers[i].PreSharedKeyRemoteEncryption.IsNull() && data.Peers[j].PreSharedKeyRemoteEncryption.IsNull() {
 					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/remote-option/encryption", predicates))
 				}
-				if !state.Peers[i].PreSharedKeyLocal.IsNull() && data.Peers[j].PreSharedKeyLocal.IsNull() {
+				if !state.Peers[i].PreSharedKeyLocal.IsNull() && data.Peers[j].PreSharedKeyLocal.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/local-option/key", predicates)) {
 					removePathsPeers = append(removePathsPeers, fmt.Sprintf(state.getXPath()+"/peer%v/pre-shared-key/local-option/key", predicates))
 				}
 				if !state.Peers[i].PreSharedKeyLocalEncryption.IsNull() && data.Peers[j].PreSharedKeyLocalEncryption.IsNull() {

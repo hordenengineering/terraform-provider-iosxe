@@ -789,13 +789,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.IpAddress.IsNull() && !item.IpAddress.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "ip-address", item.IpAddress.ValueString())
 			}
-			if !item.CommunityOrUser.IsNull() && !item.CommunityOrUser.IsUnknown() {
-				if !configItem.CommunityOrUserWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "community-or-user", configItem.CommunityOrUserWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "community-or-user", item.CommunityOrUser.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "community-or-user", item.CommunityOrUser, configItem.CommunityOrUserWO)
 			if !item.Version.IsNull() && !item.Version.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "version", item.Version.ValueString())
 			}
@@ -833,13 +827,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.Vrf.IsNull() && !item.Vrf.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "vrf", item.Vrf.ValueString())
 			}
-			if !item.CommunityOrUser.IsNull() && !item.CommunityOrUser.IsUnknown() {
-				if !configItem.CommunityOrUserWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "community-or-user", configItem.CommunityOrUserWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "community-or-user", item.CommunityOrUser.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "community-or-user", item.CommunityOrUser, configItem.CommunityOrUserWO)
 			if !item.Version.IsNull() && !item.Version.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "version", item.Version.ValueString())
 			}
@@ -2123,13 +2111,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 				break
 			}
 			cBody := netconf.Body{}
-			if !item.Name.IsNull() && !item.Name.IsUnknown() {
-				if !configItem.NameWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "name", configItem.NameWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "name", item.Name.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "name", item.Name, configItem.NameWO)
 			if !item.View.IsNull() && !item.View.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "view", item.View.ValueString())
 			}
@@ -2279,23 +2261,11 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.V3AuthSha2.IsNull() && !item.V3AuthSha2.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/sha-2", item.V3AuthSha2.ValueString())
 			}
-			if !item.V3AuthPassword.IsNull() && !item.V3AuthPassword.IsUnknown() {
-				if !configItem.V3AuthPasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/password", configItem.V3AuthPasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/password", item.V3AuthPassword.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "v3/auth-config/password", item.V3AuthPassword, configItem.V3AuthPasswordWO)
 			if !item.V3AuthPrivAesAlgorithm.IsNull() && !item.V3AuthPrivAesAlgorithm.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/aes/algorithm", item.V3AuthPrivAesAlgorithm.ValueString())
 			}
-			if !item.V3AuthPrivAesPassword.IsNull() && !item.V3AuthPrivAesPassword.IsUnknown() {
-				if !configItem.V3AuthPrivAesPasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/aes/password", configItem.V3AuthPrivAesPasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/aes/password", item.V3AuthPrivAesPassword.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "v3/auth-config/priv-config/aes/password", item.V3AuthPrivAesPassword, configItem.V3AuthPrivAesPasswordWO)
 			if !item.V3AuthPrivAesAccessIpv6Acl.IsNull() && !item.V3AuthPrivAesAccessIpv6Acl.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/aes/access-config/ipv6-acl", item.V3AuthPrivAesAccessIpv6Acl.ValueString())
 			}
@@ -2305,13 +2275,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.V3AuthPrivAesAccessAclName.IsNull() && !item.V3AuthPrivAesAccessAclName.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/aes/access-config/acl-name", item.V3AuthPrivAesAccessAclName.ValueString())
 			}
-			if !item.V3AuthPrivDesPassword.IsNull() && !item.V3AuthPrivDesPassword.IsUnknown() {
-				if !configItem.V3AuthPrivDesPasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des/password", configItem.V3AuthPrivDesPasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des/password", item.V3AuthPrivDesPassword.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "v3/auth-config/priv-config/des/password", item.V3AuthPrivDesPassword, configItem.V3AuthPrivDesPasswordWO)
 			if !item.V3AuthPrivDesAccessIpv6Acl.IsNull() && !item.V3AuthPrivDesAccessIpv6Acl.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des/access-config/ipv6-acl", item.V3AuthPrivDesAccessIpv6Acl.ValueString())
 			}
@@ -2321,13 +2285,7 @@ func (data SNMPServer) addToBodyXML(ctx context.Context, config SNMPServer, body
 			if !item.V3AuthPrivDesAccessAclName.IsNull() && !item.V3AuthPrivDesAccessAclName.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des/access-config/acl-name", item.V3AuthPrivDesAccessAclName.ValueString())
 			}
-			if !item.V3AuthPrivDes3Password.IsNull() && !item.V3AuthPrivDes3Password.IsUnknown() {
-				if !configItem.V3AuthPrivDes3PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des3/password", configItem.V3AuthPrivDes3PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des3/password", item.V3AuthPrivDes3Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "v3/auth-config/priv-config/des3/password", item.V3AuthPrivDes3Password, configItem.V3AuthPrivDes3PasswordWO)
 			if !item.V3AuthPrivDes3AccessIpv6Acl.IsNull() && !item.V3AuthPrivDes3AccessIpv6Acl.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "v3/auth-config/priv-config/des3/access-config/ipv6-acl", item.V3AuthPrivDes3AccessIpv6Acl.ValueString())
 			}
@@ -6803,7 +6761,7 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 				if !state.Users[i].V3AuthPrivDes3AccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivDes3AccessIpv6Acl.IsNull() {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/access-config/ipv6-acl", predicates))
 				}
-				if !state.Users[i].V3AuthPrivDes3Password.IsNull() && data.Users[j].V3AuthPrivDes3Password.IsNull() {
+				if !state.Users[i].V3AuthPrivDes3Password.IsNull() && data.Users[j].V3AuthPrivDes3Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/password", predicates)) {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des3/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivDesAccessAclName.IsNull() && data.Users[j].V3AuthPrivDesAccessAclName.IsNull() {
@@ -6815,7 +6773,7 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 				if !state.Users[i].V3AuthPrivDesAccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivDesAccessIpv6Acl.IsNull() {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/access-config/ipv6-acl", predicates))
 				}
-				if !state.Users[i].V3AuthPrivDesPassword.IsNull() && data.Users[j].V3AuthPrivDesPassword.IsNull() {
+				if !state.Users[i].V3AuthPrivDesPassword.IsNull() && data.Users[j].V3AuthPrivDesPassword.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/password", predicates)) {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/des/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAccessAclName.IsNull() && data.Users[j].V3AuthPrivAesAccessAclName.IsNull() {
@@ -6827,13 +6785,13 @@ func (data *SNMPServer) addDeletedItemsXML(ctx context.Context, state SNMPServer
 				if !state.Users[i].V3AuthPrivAesAccessIpv6Acl.IsNull() && data.Users[j].V3AuthPrivAesAccessIpv6Acl.IsNull() {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/access-config/ipv6-acl", predicates))
 				}
-				if !state.Users[i].V3AuthPrivAesPassword.IsNull() && data.Users[j].V3AuthPrivAesPassword.IsNull() {
+				if !state.Users[i].V3AuthPrivAesPassword.IsNull() && data.Users[j].V3AuthPrivAesPassword.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/password", predicates)) {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/password", predicates))
 				}
 				if !state.Users[i].V3AuthPrivAesAlgorithm.IsNull() && data.Users[j].V3AuthPrivAesAlgorithm.IsNull() {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/priv-config/aes/algorithm", predicates))
 				}
-				if !state.Users[i].V3AuthPassword.IsNull() && data.Users[j].V3AuthPassword.IsNull() {
+				if !state.Users[i].V3AuthPassword.IsNull() && data.Users[j].V3AuthPassword.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/password", predicates)) {
 					removePathsUsers = append(removePathsUsers, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-snmp:user/names%v/v3/auth-config/password", predicates))
 				}
 				if !state.Users[i].V3AuthSha2.IsNull() && data.Users[j].V3AuthSha2.IsNull() {

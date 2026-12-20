@@ -115,7 +115,7 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 				{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 				ElementType:         types.Int64Type,
 				{{- end}}
-				{{- if or .Id .Reference .Mandatory}}
+				{{- if and (or .Id .Reference .Mandatory) (not .RequiredWithWriteOnly)}}
 				Required:            true,
 				{{- else}}
 				Optional:            true,
@@ -198,7 +198,7 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 							{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 							ElementType:         types.Int64Type,
 							{{- end}}
-							{{- if or .Id .Mandatory}}
+							{{- if and (or .Id .Mandatory) (not .RequiredWithWriteOnly)}}
 							Required:            true,
 							{{- else}}
 							Optional:            true,
@@ -268,7 +268,7 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 										{{- else if or (eq .Type "Int64List") (eq .Type "Int64Set")}}
 										ElementType:         types.Int64Type,
 										{{- end}}
-										{{- if or .Id .Mandatory}}
+										{{- if and (or .Id .Mandatory) (not .RequiredWithWriteOnly)}}
 										Required:            true,
 										{{- else}}
 										Optional:            true,
@@ -351,9 +351,14 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 									},
 									{{- if .Sensitive}}
 									"{{.TfName}}_wo": schema.StringAttribute{
-										MarkdownDescription: "The write-only value of the attribute.",
+										MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
 										WriteOnly:           true,
 										Optional:            true,
+										{{- if .RequiredWithWriteOnly}}
+										Validators: []validator.String{
+											stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
+										},
+										{{- end}}
 									},
 									"{{.TfName}}_wo_version": schema.Int64Attribute{
 										MarkdownDescription: "The write-only version of the attribute.",
@@ -367,9 +372,14 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 						},
 						{{- if .Sensitive}}
 						"{{.TfName}}_wo": schema.StringAttribute{
-							MarkdownDescription: "The write-only value of the attribute.",
+							MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
 							WriteOnly:           true,
 							Optional:            true,
+							{{- if .RequiredWithWriteOnly}}
+							Validators: []validator.String{
+								stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
+							},
+							{{- end}}
 						},
 						"{{.TfName}}_wo_version": schema.Int64Attribute{
 							MarkdownDescription: "The write-only version of the attribute.",
@@ -383,9 +393,14 @@ func (r *{{camelCase .Name}}Resource) Schema(ctx context.Context, req resource.S
 			},
 			{{- if .Sensitive}}
 			"{{.TfName}}_wo": schema.StringAttribute{
-				MarkdownDescription: "The write-only value of the attribute.",
+				MarkdownDescription: "The write-only value of the attribute.{{if .RequiredWithWriteOnly}} Supply either `{{.TfName}}` or `{{.TfName}}_wo`.{{end}}",
 				WriteOnly:           true,
 				Optional:            true,
+				{{- if .RequiredWithWriteOnly}}
+				Validators: []validator.String{
+					stringvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("{{.TfName}}")),
+				},
+				{{- end}}
 			},
 			"{{.TfName}}_wo_version": schema.Int64Attribute{
 				MarkdownDescription: "The write-only version of the attribute.",

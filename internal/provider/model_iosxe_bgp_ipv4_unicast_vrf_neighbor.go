@@ -210,13 +210,7 @@ func (data BGPIPv4UnicastVRFNeighbor) addToBodyXML(ctx context.Context, config B
 	if !data.PasswordType.IsNull() && !data.PasswordType.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/password/enctype", strconv.FormatInt(data.PasswordType.ValueInt64(), 10))
 	}
-	if !data.Password.IsNull() && !data.Password.IsUnknown() {
-		if !config.PasswordWO.IsNull() {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/text", config.PasswordWO.ValueString())
-		} else {
-			body = helpers.SetFromXPath(body, data.getXPath()+"/password/text", data.Password.ValueString())
-		}
-	}
+	body = helpers.SetSensitiveStringFromXPath(body, data.getXPath()+"/password/text", data.Password, config.PasswordWO)
 	if !data.TimersKeepaliveInterval.IsNull() && !data.TimersKeepaliveInterval.IsUnknown() {
 		body = helpers.SetFromXPath(body, data.getXPath()+"/timers/keepalive-interval", strconv.FormatInt(data.TimersKeepaliveInterval.ValueInt64(), 10))
 	}
@@ -1130,7 +1124,7 @@ func (data *BGPIPv4UnicastVRFNeighbor) addDeletedItemsXML(ctx context.Context, s
 	if !state.TimersKeepaliveInterval.IsNull() && data.TimersKeepaliveInterval.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/timers")
 	}
-	if !state.Password.IsNull() && data.Password.IsNull() {
+	if !state.Password.IsNull() && data.Password.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
 	}
 	if !state.PasswordType.IsNull() && data.PasswordType.IsNull() {

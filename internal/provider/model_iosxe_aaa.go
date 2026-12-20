@@ -218,13 +218,7 @@ func (data AAA) addToBodyXML(ctx context.Context, config AAA, body netconf.Body)
 			if !item.ServerKeyType.IsNull() && !item.ServerKeyType.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "server-key/key", item.ServerKeyType.ValueString())
 			}
-			if !item.ServerKey.IsNull() && !item.ServerKey.IsUnknown() {
-				if !configItem.ServerKeyWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "server-key/string", configItem.ServerKeyWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "server-key/string", item.ServerKey.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "server-key/string", item.ServerKey, configItem.ServerKeyWO)
 			ServerRadiusDynamicAuthorClientsFragments = append(ServerRadiusDynamicAuthorClientsFragments, cBody.Res())
 		}
 		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client", ServerRadiusDynamicAuthorClientsFragments)
@@ -1068,7 +1062,7 @@ func (data *AAA) addDeletedItemsXML(ctx context.Context, state AAA, body string)
 				found = false
 			}
 			if found {
-				if !state.ServerRadiusDynamicAuthorClients[i].ServerKey.IsNull() && data.ServerRadiusDynamicAuthorClients[j].ServerKey.IsNull() {
+				if !state.ServerRadiusDynamicAuthorClients[i].ServerKey.IsNull() && data.ServerRadiusDynamicAuthorClients[j].ServerKey.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/string", predicates)) {
 					removePathsServerRadiusDynamicAuthorClients = append(removePathsServerRadiusDynamicAuthorClients, fmt.Sprintf(state.getXPath()+"/Cisco-IOS-XE-aaa:server/radius/dynamic-author/client%v/server-key/string", predicates))
 				}
 				if !state.ServerRadiusDynamicAuthorClients[i].ServerKeyType.IsNull() && data.ServerRadiusDynamicAuthorClients[j].ServerKeyType.IsNull() {

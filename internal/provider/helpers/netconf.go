@@ -25,6 +25,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/netascode/go-netconf"
 	"github.com/netascode/xmldot"
@@ -1734,6 +1735,23 @@ func removeAllDescendantOperations(body netconf.Body, parentPath string) netconf
 	}
 
 	return body
+}
+
+// SetSensitiveStringFromXPath prefers the configured write-only value for the outgoing edit.
+func SetSensitiveStringFromXPath(body netconf.Body, xPath string, planned, writeOnly types.String) netconf.Body {
+	if !writeOnly.IsNull() {
+		planned = writeOnly
+	}
+	if planned.IsNull() || planned.IsUnknown() {
+		return body
+	}
+	return SetFromXPath(body, xPath, planned.ValueString())
+}
+
+// BodyHasXPath checks the outgoing edit before removing a previously managed sensitive leaf.
+// A regular attribute can be null in the plan while its write-only replacement is in the edit.
+func BodyHasXPath(body, xPath string) bool {
+	return GetFromXPath(xmldot.Result{Type: xmldot.Element, Raw: body}, xPath).Exists()
 }
 
 // SetFromXPath creates all elements in an XPath, including keys and namespaces,

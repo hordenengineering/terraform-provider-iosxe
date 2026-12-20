@@ -188,13 +188,7 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 			if !item.Encryption.IsNull() && !item.Encryption.IsUnknown() {
 				cBody = helpers.SetFromXPath(cBody, "encryption", strconv.FormatInt(item.Encryption.ValueInt64(), 10))
 			}
-			if !item.Password.IsNull() && !item.Password.IsUnknown() {
-				if !configItem.PasswordWO.IsNull() {
-					cBody = helpers.SetFromXPath(cBody, "password", configItem.PasswordWO.ValueString())
-				} else {
-					cBody = helpers.SetFromXPath(cBody, "password", item.Password.ValueString())
-				}
-			}
+			cBody = helpers.SetSensitiveStringFromXPath(cBody, "password", item.Password, configItem.PasswordWO)
 			PasswordsFragments = append(PasswordsFragments, cBody.Res())
 		}
 		body = helpers.SetRawFromXPathMulti(body, data.getXPath()+"/password/peer-list", PasswordsFragments)
@@ -252,13 +246,7 @@ func (data MSDP) addToBodyXML(ctx context.Context, config MSDP, body netconf.Bod
 					if !citem.Encryption.IsNull() && !citem.Encryption.IsUnknown() {
 						ccBody = helpers.SetFromXPath(ccBody, "encryption", strconv.FormatInt(citem.Encryption.ValueInt64(), 10))
 					}
-					if !citem.Password.IsNull() && !citem.Password.IsUnknown() {
-						if !cConfigItem.PasswordWO.IsNull() {
-							ccBody = helpers.SetFromXPath(ccBody, "password", cConfigItem.PasswordWO.ValueString())
-						} else {
-							ccBody = helpers.SetFromXPath(ccBody, "password", citem.Password.ValueString())
-						}
-					}
+					ccBody = helpers.SetSensitiveStringFromXPath(ccBody, "password", citem.Password, cConfigItem.PasswordWO)
 					PasswordsFragments = append(PasswordsFragments, ccBody.Res())
 				}
 				cBody = helpers.SetRawFromXPathMulti(cBody, "password/peer-list", PasswordsFragments)
@@ -599,7 +587,7 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 							found = false
 						}
 						if found {
-							if !state.Vrfs[i].Passwords[ci].Password.IsNull() && data.Vrfs[j].Passwords[cj].Password.IsNull() {
+							if !state.Vrfs[i].Passwords[ci].Password.IsNull() && data.Vrfs[j].Passwords[cj].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/password", predicates, cpredicates)) {
 								removePathsVrfs = append(removePathsVrfs, fmt.Sprintf(state.getXPath()+"/vrf%v/password/peer-list%v/password", predicates, cpredicates))
 							}
 							if !state.Vrfs[i].Passwords[ci].Encryption.IsNull() && data.Vrfs[j].Passwords[cj].Encryption.IsNull() {
@@ -683,7 +671,7 @@ func (data *MSDP) addDeletedItemsXML(ctx context.Context, state MSDP, body strin
 				found = false
 			}
 			if found {
-				if !state.Passwords[i].Password.IsNull() && data.Passwords[j].Password.IsNull() {
+				if !state.Passwords[i].Password.IsNull() && data.Passwords[j].Password.IsNull() && !helpers.BodyHasXPath(body, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/password", predicates)) {
 					removePathsPasswords = append(removePathsPasswords, fmt.Sprintf(state.getXPath()+"/password/peer-list%v/password", predicates))
 				}
 				if !state.Passwords[i].Encryption.IsNull() && data.Passwords[j].Encryption.IsNull() {
