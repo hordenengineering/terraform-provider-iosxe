@@ -58,7 +58,7 @@ func ValidateWriteOnlyUpdate(ctx context.Context, config tfsdk.Config) diag.Diag
 		return false, nil
 	})
 	if err != nil {
-		diags.AddError("Unable to validate write-only attributes", err.Error())
+		diags.AddError("Unable to validate write-only attributes", "Cannot inspect the write-only configuration.")
 	}
 	return diags
 }
@@ -101,7 +101,7 @@ func (o WriteOnlyOwnership) Save(ctx context.Context, private SetKeyer, diags *d
 	}
 	raw, err := json.Marshal(o)
 	if err != nil {
-		diags.AddError("Invalid write-only ownership", err.Error())
+		diags.AddError("Invalid write-only ownership", "Unable to encode private write-only ownership information.")
 		return
 	}
 	diags.Append(private.SetKey(ctx, ownershipKey, raw)...)
@@ -118,7 +118,7 @@ func (f secretField) version() tftypes.Value { return f.object[f.name+"_wo_versi
 func (s WriteOnlySchema) index(raw tftypes.Value, diags *diag.Diagnostics) map[string]secretField {
 	fields := make(map[string]secretField)
 	if err := s.collect(raw, nil, fields); err != nil {
-		diags.AddError("Invalid write-only configuration", err.Error())
+		diags.AddError("Invalid write-only configuration", "Check that collection keys are known, supported and unique.")
 	}
 	return fields
 }

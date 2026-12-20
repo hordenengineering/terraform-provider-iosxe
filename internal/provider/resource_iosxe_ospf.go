@@ -764,7 +764,7 @@ func (r *OSPFResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_ospf: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -790,7 +790,7 @@ func (r *OSPFResource) Create(ctx context.Context, req resource.CreateRequest, r
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_ospf: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -812,7 +812,7 @@ func (r *OSPFResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -836,12 +836,12 @@ func (r *OSPFResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_ospf: %s", err))
 			return
 		}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_ospf: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -854,7 +854,7 @@ func (r *OSPFResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -890,7 +890,7 @@ func (r *OSPFResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -915,7 +915,7 @@ func (r *OSPFResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -935,7 +935,7 @@ func (r *OSPFResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -976,7 +976,7 @@ func (r *OSPFResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_ospf: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -994,7 +994,7 @@ func (r *OSPFResource) ImportState(ctx context.Context, req resource.ImportState
 		expectedIdentifier += " or '<process_id>,<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

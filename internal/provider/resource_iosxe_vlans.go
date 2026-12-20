@@ -148,7 +148,7 @@ func (r *VLANsResource) Create(ctx context.Context, req resource.CreateRequest, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_vlans: Beginning Create of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -174,7 +174,7 @@ func (r *VLANsResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_vlans: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -196,7 +196,7 @@ func (r *VLANsResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_vlans: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -221,7 +221,7 @@ func (r *VLANsResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects for iosxe_vlans: %s", err))
 			return
 		}
 
@@ -233,7 +233,7 @@ func (r *VLANsResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully, %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_vlans: Read finished successfully, %d items", len(state.Items)))
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -269,7 +269,7 @@ func (r *VLANsResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_vlans: Beginning Update of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -296,7 +296,7 @@ func (r *VLANsResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_vlans: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -316,7 +316,7 @@ func (r *VLANsResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete of %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_vlans: Beginning Delete of %d items", len(state.Items)))
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -347,7 +347,7 @@ func (r *VLANsResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_vlans: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -365,7 +365,7 @@ func (r *VLANsResource) ImportState(ctx context.Context, req resource.ImportStat
 		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

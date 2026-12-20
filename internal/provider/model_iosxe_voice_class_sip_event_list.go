@@ -84,7 +84,7 @@ func (data VoiceClassSIPEventList) toBodyXML(ctx context.Context, config VoiceCl
 	body := data.addToBodyXML(ctx, config, netconf.Body{})
 	bodyString, err := body.String()
 	if err != nil {
-		tflog.Error(ctx, fmt.Sprintf("Error converting body to string: %s", err))
+		tflog.Error(ctx, "Failed to build NETCONF configuration")
 	}
 	return bodyString
 }

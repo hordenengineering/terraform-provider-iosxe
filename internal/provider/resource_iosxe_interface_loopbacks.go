@@ -376,7 +376,7 @@ func (r *InterfaceLoopbacksResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_loopbacks: Beginning Create of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -402,7 +402,7 @@ func (r *InterfaceLoopbacksResource) Create(ctx context.Context, req resource.Cr
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_interface_loopbacks: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -424,7 +424,7 @@ func (r *InterfaceLoopbacksResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_loopbacks: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -449,7 +449,7 @@ func (r *InterfaceLoopbacksResource) Read(ctx context.Context, req resource.Read
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects for iosxe_interface_loopbacks: %s", err))
 			return
 		}
 
@@ -461,7 +461,7 @@ func (r *InterfaceLoopbacksResource) Read(ctx context.Context, req resource.Read
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully, %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_loopbacks: Read finished successfully, %d items", len(state.Items)))
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -497,7 +497,7 @@ func (r *InterfaceLoopbacksResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_loopbacks: Beginning Update of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -524,7 +524,7 @@ func (r *InterfaceLoopbacksResource) Update(ctx context.Context, req resource.Up
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_loopbacks: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -544,7 +544,7 @@ func (r *InterfaceLoopbacksResource) Delete(ctx context.Context, req resource.De
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete of %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_loopbacks: Beginning Delete of %d items", len(state.Items)))
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -580,7 +580,7 @@ func (r *InterfaceLoopbacksResource) Delete(ctx context.Context, req resource.De
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_loopbacks: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -598,7 +598,7 @@ func (r *InterfaceLoopbacksResource) ImportState(ctx context.Context, req resour
 		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

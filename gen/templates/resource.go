@@ -460,7 +460,7 @@ func (r *{{camelCase .Name}}Resource) Create(ctx context.Context, req resource.C
 	}
 	{{- end}}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -499,7 +499,7 @@ func (r *{{camelCase .Name}}Resource) Create(ctx context.Context, req resource.C
 	
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -528,7 +528,7 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -552,7 +552,7 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_{{snakeCase .Name}}: %s", err))
 			return
 		}
 		{{- $asnKey := asnKeyAttribute .Attributes}}
@@ -567,11 +567,11 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 				altState.{{$asnKey}} = types.StringValue(alt)
 				altRes, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(altState.getXPath()))
 				if err != nil {
-					resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", altState.getPath(), err))
+					resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_{{snakeCase .Name}}: %s", err))
 					return
 				}
 				if !helpers.IsGetConfigResponseEmpty(&altRes) {
-					tflog.Debug(ctx, fmt.Sprintf("%s: Found under alternate AS notation %s", state.Id.ValueString(), alt))
+					tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Found under alternate AS notation")
 					state.{{$asnKey}} = altState.{{$asnKey}}
 					state.Id = types.StringValue(state.getPath())
 					res = altRes
@@ -581,7 +581,7 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 		{{- end}}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -594,7 +594,7 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -612,7 +612,7 @@ func (r *{{camelCase .Name}}Resource) Read(ctx context.Context, req resource.Rea
 func (r *{{camelCase .Name}}Resource) resolveAsnKey(ctx context.Context, device *IosxeProviderDataDevice, data {{camelCase .Name}}) ({{camelCase .Name}}, error) {
 	res, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(data.getXPath()))
 	if err != nil {
-		return data, fmt.Errorf("failed to retrieve object (%s), got error: %s", data.getPath(), err)
+		return data, fmt.Errorf("failed to retrieve object for iosxe_{{snakeCase .Name}}: %s", err)
 	}
 	if !helpers.IsGetConfigResponseEmpty(&res) {
 		return data, nil
@@ -625,12 +625,12 @@ func (r *{{camelCase .Name}}Resource) resolveAsnKey(ctx context.Context, device 
 	altData.{{$asnKey}} = types.StringValue(alt)
 	altRes, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(altData.getXPath()))
 	if err != nil {
-		return data, fmt.Errorf("failed to retrieve object (%s), got error: %s", altData.getPath(), err)
+		return data, fmt.Errorf("failed to retrieve object for iosxe_{{snakeCase .Name}}: %s", err)
 	}
 	if helpers.IsGetConfigResponseEmpty(&altRes) {
 		return data, nil
 	}
-	tflog.Debug(ctx, fmt.Sprintf("%s: Device stores the AS key as %s", data.getPath(), alt))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Device uses alternate AS notation")
 	return altData, nil
 }
 {{- end}}
@@ -704,7 +704,7 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 	}
 	{{- end}}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -798,7 +798,7 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 		{{- end}}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -832,7 +832,7 @@ func (r *{{camelCase .Name}}Resource) Delete(ctx context.Context, req resource.D
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -843,7 +843,7 @@ func (r *{{camelCase .Name}}Resource) Delete(ctx context.Context, req resource.D
 	{{- if len .BuiltinReadonlyObjects}}
 	// Read-only built-in objects can be neither deleted nor modified; only remove them from state.
 	if slices.Contains([]string{ {{range .BuiltinReadonlyObjects}}"{{.}}", {{end}} }, {{range .Attributes}}{{if .Id}}state.{{toGoName .TfName}}.ValueString(){{end}}{{end}}) {
-		tflog.Debug(ctx, fmt.Sprintf("%s: Read-only built-in object, removing from state only", state.Id.ValueString()))
+		tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Read-only built-in object, removing from state only")
 		resp.State.RemoveResource(ctx)
 		return
 	}
@@ -920,7 +920,7 @@ func (r *{{camelCase .Name}}Resource) Delete(ctx context.Context, req resource.D
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .Name}}: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -938,7 +938,7 @@ func (r *{{camelCase .Name}}Resource) ImportState(ctx context.Context, req resou
 		expectedIdentifier += " or '{{range $i, $e := (importAttributes .)}}{{if $i}},{{end}}<{{.TfName}}>{{end}}{{if importAttributes .}},{{end}}<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

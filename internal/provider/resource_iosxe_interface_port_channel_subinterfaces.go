@@ -461,7 +461,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Create(ctx context.Context, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_port_channel_subinterfaces: Beginning Create of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -487,7 +487,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Create(ctx context.Context, 
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_interface_port_channel_subinterfaces: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -509,7 +509,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Read(ctx context.Context, re
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_port_channel_subinterfaces: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -534,7 +534,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Read(ctx context.Context, re
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects for iosxe_interface_port_channel_subinterfaces: %s", err))
 			return
 		}
 
@@ -546,7 +546,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Read(ctx context.Context, re
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully, %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_port_channel_subinterfaces: Read finished successfully, %d items", len(state.Items)))
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -582,7 +582,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Update(ctx context.Context, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_port_channel_subinterfaces: Beginning Update of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -609,7 +609,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Update(ctx context.Context, 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_port_channel_subinterfaces: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -629,7 +629,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Delete(ctx context.Context, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete of %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_port_channel_subinterfaces: Beginning Delete of %d items", len(state.Items)))
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -665,7 +665,7 @@ func (r *InterfacePortChannelSubinterfacesResource) Delete(ctx context.Context, 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_port_channel_subinterfaces: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -683,7 +683,7 @@ func (r *InterfacePortChannelSubinterfacesResource) ImportState(ctx context.Cont
 		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

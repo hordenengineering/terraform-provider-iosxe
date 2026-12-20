@@ -140,7 +140,7 @@ func (r *InterfaceBDIsResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_bdis: Beginning Create of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -166,7 +166,7 @@ func (r *InterfaceBDIsResource) Create(ctx context.Context, req resource.CreateR
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_interface_bdis: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -188,7 +188,7 @@ func (r *InterfaceBDIsResource) Read(ctx context.Context, req resource.ReadReque
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_bdis: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -213,7 +213,7 @@ func (r *InterfaceBDIsResource) Read(ctx context.Context, req resource.ReadReque
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects for iosxe_interface_bdis: %s", err))
 			return
 		}
 
@@ -225,7 +225,7 @@ func (r *InterfaceBDIsResource) Read(ctx context.Context, req resource.ReadReque
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully, %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_bdis: Read finished successfully, %d items", len(state.Items)))
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -261,7 +261,7 @@ func (r *InterfaceBDIsResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_bdis: Beginning Update of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -288,7 +288,7 @@ func (r *InterfaceBDIsResource) Update(ctx context.Context, req resource.UpdateR
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_bdis: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -308,7 +308,7 @@ func (r *InterfaceBDIsResource) Delete(ctx context.Context, req resource.DeleteR
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete of %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_interface_bdis: Beginning Delete of %d items", len(state.Items)))
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -344,7 +344,7 @@ func (r *InterfaceBDIsResource) Delete(ctx context.Context, req resource.DeleteR
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_interface_bdis: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -362,7 +362,7 @@ func (r *InterfaceBDIsResource) ImportState(ctx context.Context, req resource.Im
 		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

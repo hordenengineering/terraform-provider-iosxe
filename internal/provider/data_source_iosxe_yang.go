@@ -93,7 +93,7 @@ func (d *YangDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", config.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Read")
 
 	device, ok := d.data.Devices[config.Device.ValueString()]
 	if !ok {
@@ -127,7 +127,7 @@ func (d *YangDataSource) Read(ctx context.Context, req datasource.ReadRequest, r
 	}
 	state.Attributes = types.MapValueMust(types.StringType, attributes)
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", config.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)

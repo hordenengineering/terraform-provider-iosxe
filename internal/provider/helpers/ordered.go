@@ -204,7 +204,7 @@ func XPathPredicate(key, value string) (string, error) {
 	single, double := strings.Contains(value, "'"), strings.Contains(value, `"`)
 	switch {
 	case single && double:
-		return "", fmt.Errorf("the value %q of key %q contains both single and double quotes, which cannot be quoted in an XPath predicate", value, key)
+		return "", fmt.Errorf("the value of key %q contains both single and double quotes, which cannot be quoted in an XPath predicate", key)
 	case single:
 		return "[" + key + `="` + value + `"]`, nil
 	default:

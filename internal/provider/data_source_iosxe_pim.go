@@ -310,7 +310,7 @@ func (d *PIMDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", config.getPath()))
+	tflog.Debug(ctx, "iosxe_pim: Beginning Read")
 
 	device, ok := d.data.Devices[config.Device.ValueString()]
 	if !ok {
@@ -328,7 +328,7 @@ func (d *PIMDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 	filter := helpers.GetXpathFilter(config.getXPath())
 	res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 	if err != nil {
-		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", config.getPath(), err))
+		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_pim: %s", err))
 		return
 	}
 
@@ -336,7 +336,7 @@ func (d *PIMDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 
 	config.Id = types.StringValue(config.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", config.getPath()))
+	tflog.Debug(ctx, "iosxe_pim: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &config)
 	resp.Diagnostics.Append(diags...)

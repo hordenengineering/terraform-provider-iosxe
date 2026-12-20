@@ -90,51 +90,16 @@ func AcquireNetconfLock(opMutex *sync.Mutex, reuseConnection bool, isWrite bool)
 // Usage:
 //
 //	defer helpers.CloseNetconfConnection(ctx, device.NetconfClient, device.ReuseConnection)
-func CloseNetconfConnection(ctx context.Context, client *netconf.Client, reuseConnection bool) {
+func CloseNetconfConnection(ctx context.Context, conn *NetconfClient, reuseConnection bool) {
 	if reuseConnection {
 		return // Keep connection open for reuse
 	}
 
 	// Close the connection (mutex already held by caller)
-	if err := client.Close(); err != nil {
+	if err := conn.transport.Close(); err != nil {
 		// Log error but don't fail - connection cleanup is best-effort
-		tflog.Warn(ctx, fmt.Sprintf("Failed to close NETCONF connection: %s", err))
+		tflog.Warn(ctx, fmt.Sprintf("Failed to close NETCONF connection: %s", FormatNetconfError(err)))
 	}
-}
-
-// FormatNetconfError extracts detailed error information from a NETCONF error
-func FormatNetconfError(err error) string {
-	if netconfErr, ok := err.(*netconf.NetconfError); ok {
-		var details strings.Builder
-		details.WriteString(netconfErr.Message)
-
-		// Add detailed error information from each ErrorModel
-		for i, e := range netconfErr.Errors {
-			if i == 0 {
-				details.WriteString("\n\nError Details:")
-			}
-			details.WriteString(fmt.Sprintf("\n  [%d] ", i+1))
-
-			if e.ErrorMessage != "" {
-				details.WriteString(e.ErrorMessage)
-			}
-
-			if e.ErrorPath != "" {
-				details.WriteString(fmt.Sprintf(" (path: %s)", e.ErrorPath))
-			}
-
-			if e.ErrorType != "" || e.ErrorTag != "" {
-				details.WriteString(fmt.Sprintf(" [type=%s, tag=%s]", e.ErrorType, e.ErrorTag))
-			}
-
-			if e.ErrorInfo != "" {
-				details.WriteString(fmt.Sprintf("\n      Info: %s", e.ErrorInfo))
-			}
-		}
-
-		return details.String()
-	}
-	return err.Error()
 }
 
 // EditConfig edits the configuration on the device
@@ -148,14 +113,15 @@ func FormatNetconfError(err error) string {
 //
 // Parameters:
 //   - ctx: context.Context
-//   - client: *netconf.Client
+//   - conn: *NetconfClient
 //   - body: string
 //   - commit: bool
-func EditConfig(ctx context.Context, client *netconf.Client, body string, commit bool) error {
+func EditConfig(ctx context.Context, conn *NetconfClient, body string, commit bool) error {
 	// Ensure connection is open before checking capabilities
 	// With lazy connections, Open() is idempotent and safe to call multiple times
+	client := conn.transport
 	if err := client.Open(); err != nil {
-		return fmt.Errorf("failed to open NETCONF connection: %w", err)
+		return fmt.Errorf("failed to open NETCONF connection: %s", FormatNetconfError(err))
 	}
 
 	candidate := client.ServerHasCapability("urn:ietf:params:netconf:capability:candidate:1.0")
@@ -199,9 +165,10 @@ func EditConfig(ctx context.Context, client *netconf.Client, body string, commit
 }
 
 // Commit commits the candidate datastore to the running datastore
-func Commit(ctx context.Context, client *netconf.Client) error {
+func Commit(ctx context.Context, conn *NetconfClient) error {
+	client := conn.transport
 	if err := client.Open(); err != nil {
-		return fmt.Errorf("failed to open NETCONF connection: %w", err)
+		return fmt.Errorf("failed to open NETCONF connection: %s", FormatNetconfError(err))
 	}
 
 	candidate := client.ServerHasCapability("urn:ietf:params:netconf:capability:candidate:1.0")
@@ -223,10 +190,11 @@ func Commit(ctx context.Context, client *netconf.Client) error {
 // SaveConfig saves the running configuration to startup configuration.
 // This is equivalent to 'copy running-config startup-config' in the CLI.
 // Uses the cisco-ia:save-config RPC operation.
-func SaveConfig(ctx context.Context, client *netconf.Client) error {
+func SaveConfig(ctx context.Context, conn *NetconfClient) error {
 	// Ensure connection is open
+	client := conn.transport
 	if err := client.Open(); err != nil {
-		return fmt.Errorf("failed to open NETCONF connection: %w", err)
+		return fmt.Errorf("failed to open NETCONF connection: %s", FormatNetconfError(err))
 	}
 
 	// Build NETCONF body for save-config RPC

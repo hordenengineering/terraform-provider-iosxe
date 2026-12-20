@@ -429,7 +429,7 @@ func (r *VoiceServiceVoIPResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -455,7 +455,7 @@ func (r *VoiceServiceVoIPResource) Create(ctx context.Context, req resource.Crea
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -477,7 +477,7 @@ func (r *VoiceServiceVoIPResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -501,12 +501,12 @@ func (r *VoiceServiceVoIPResource) Read(ctx context.Context, req resource.ReadRe
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_voice_service_voip: %s", err))
 			return
 		}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_voice_service_voip: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -519,7 +519,7 @@ func (r *VoiceServiceVoIPResource) Read(ctx context.Context, req resource.ReadRe
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -555,7 +555,7 @@ func (r *VoiceServiceVoIPResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -588,7 +588,7 @@ func (r *VoiceServiceVoIPResource) Update(ctx context.Context, req resource.Upda
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -608,7 +608,7 @@ func (r *VoiceServiceVoIPResource) Delete(ctx context.Context, req resource.Dele
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -652,7 +652,7 @@ func (r *VoiceServiceVoIPResource) Delete(ctx context.Context, req resource.Dele
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_voice_service_voip: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -670,7 +670,7 @@ func (r *VoiceServiceVoIPResource) ImportState(ctx context.Context, req resource
 		expectedIdentifier += " or '<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

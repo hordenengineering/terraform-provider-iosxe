@@ -211,7 +211,7 @@ func (r *RedundancyApplicationGroupResource) Create(ctx context.Context, req res
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -237,7 +237,7 @@ func (r *RedundancyApplicationGroupResource) Create(ctx context.Context, req res
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -259,7 +259,7 @@ func (r *RedundancyApplicationGroupResource) Read(ctx context.Context, req resou
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -283,12 +283,12 @@ func (r *RedundancyApplicationGroupResource) Read(ctx context.Context, req resou
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_redundancy_application_group: %s", err))
 			return
 		}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_redundancy_application_group: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -301,7 +301,7 @@ func (r *RedundancyApplicationGroupResource) Read(ctx context.Context, req resou
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -337,7 +337,7 @@ func (r *RedundancyApplicationGroupResource) Update(ctx context.Context, req res
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -362,7 +362,7 @@ func (r *RedundancyApplicationGroupResource) Update(ctx context.Context, req res
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -382,7 +382,7 @@ func (r *RedundancyApplicationGroupResource) Delete(ctx context.Context, req res
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -423,7 +423,7 @@ func (r *RedundancyApplicationGroupResource) Delete(ctx context.Context, req res
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_redundancy_application_group: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -441,7 +441,7 @@ func (r *RedundancyApplicationGroupResource) ImportState(ctx context.Context, re
 		expectedIdentifier += " or '<group_id>,<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

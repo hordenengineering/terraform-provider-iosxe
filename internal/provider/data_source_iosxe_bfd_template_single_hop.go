@@ -158,7 +158,7 @@ func (d *BFDTemplateSingleHopDataSource) Read(ctx context.Context, req datasourc
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", config.getPath()))
+	tflog.Debug(ctx, "iosxe_bfd_template_single_hop: Beginning Read")
 
 	device, ok := d.data.Devices[config.Device.ValueString()]
 	if !ok {
@@ -176,7 +176,7 @@ func (d *BFDTemplateSingleHopDataSource) Read(ctx context.Context, req datasourc
 	filter := helpers.GetXpathFilter(config.getXPath())
 	res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 	if err != nil {
-		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", config.getPath(), err))
+		resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_bfd_template_single_hop: %s", err))
 		return
 	}
 
@@ -184,7 +184,7 @@ func (d *BFDTemplateSingleHopDataSource) Read(ctx context.Context, req datasourc
 
 	config.Id = types.StringValue(config.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", config.getPath()))
+	tflog.Debug(ctx, "iosxe_bfd_template_single_hop: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &config)
 	resp.Diagnostics.Append(diags...)

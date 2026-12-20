@@ -176,7 +176,7 @@ func tagSourcePrioritiesToRemove(current, target map[int64]string) []int64 {
 func (data WirelessAPTagSourcePriority) readTagSourcePriorities(ctx context.Context, device *IosxeProviderDataDevice) (map[int64]string, error) {
 	res, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(data.getXPath()))
 	if err != nil {
-		return nil, fmt.Errorf("failed to retrieve object (%s), got error: %s", data.getPath(), err)
+		return nil, fmt.Errorf("failed to retrieve tag source priorities: %s", err)
 	}
 	current := make(map[int64]string)
 	helpers.GetFromXPath(res.Res, "data"+data.getXPath()+"/tag-source-priority-config").ForEach(
@@ -224,9 +224,9 @@ func (data WirelessAPTagSourcePriority) applyTagSourcePriorities(ctx context.Con
 		for _, priority := range remove {
 			b = helpers.RemoveFromXPath(b, fmt.Sprintf(data.getXPath()+"/tag-source-priority-config[priority='%d']", priority))
 		}
-		tflog.Debug(ctx, fmt.Sprintf("%s: Removing tag source priorities %v before writing %v", data.getPath(), remove, target))
+		tflog.Debug(ctx, "Removing tag source priorities before writing replacements")
 		if err := helpers.EditConfig(ctx, device.NetconfClient, b.Res(), device.AutoCommit); err != nil {
-			return fmt.Errorf("failed to remove tag source priorities %v (no change was made): %s", remove, err)
+			return fmt.Errorf("failed to remove tag source priorities (no change was made): %s", err)
 		}
 	}
 
@@ -248,21 +248,10 @@ func (data WirelessAPTagSourcePriority) applyTagSourcePriorities(ctx context.Con
 	// The first step removed priorities; put their previous sources back. The remaining priorities
 	// still hold their previous sources, so this restores the previous table without assigning a
 	// source twice.
-	tflog.Debug(ctx, fmt.Sprintf("%s: Writing %v failed, restoring tag source priorities %v to %v", data.getPath(), target, remove, current))
+	tflog.Debug(ctx, "Write failed, restoring previous tag source priorities")
 	restoreErr := helpers.EditConfig(ctx, device.NetconfClient, data.tagSourcePriorityWrite(ctx, remove, current), device.AutoCommit)
 	if restoreErr != nil {
-		return fmt.Errorf("failed to write tag source priorities %v: %s. Priorities %v had already been removed, and restoring their previous sources also failed: %s. The device is left without tag source priorities %v; re-apply, or configure them with `ap tag-source-priority`", target, err, remove, restoreErr, remove)
+		return fmt.Errorf("failed to write tag source priorities: %s. Restoring previously removed priorities also failed: %s. Re-apply or configure them with `ap tag-source-priority`", err, restoreErr)
 	}
-	return fmt.Errorf("failed to write tag source priorities %v: %s. The previous table %v was restored", target, err, tagSourceConfigurable(current))
-}
-
-// tagSourceConfigurable returns only the configurable priorities of a table, for error messages.
-func tagSourceConfigurable(table map[int64]string) map[int64]string {
-	result := make(map[int64]string, len(wirelessAPTagSourceConfigurablePriorities))
-	for _, priority := range wirelessAPTagSourceConfigurablePriorities {
-		if source, ok := table[priority]; ok {
-			result[priority] = source
-		}
-	}
-	return result
+	return fmt.Errorf("failed to write tag source priorities: %s. The previous table was restored", err)
 }

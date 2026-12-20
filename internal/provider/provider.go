@@ -104,7 +104,7 @@ type IosxeProviderData struct {
 }
 
 type IosxeProviderDataDevice struct {
-	NetconfClient   *netconf.Client
+	NetconfClient   *helpers.NetconfClient
 	ReuseConnection bool
 	AutoCommit      bool
 	Managed         bool
@@ -493,7 +493,7 @@ func (p *IosxeProvider) Configure(ctx context.Context, req provider.ConfigureReq
 	// Create default NETCONF client
 	// Parse host:port - go-netconf requires port to be set separately via Port() option
 	netconfHost, netconfPort := parseHostPort(host, 830)
-	logger := helpers.NewTflogAdapter(host)
+	logger := &helpers.TflogAdapter{}
 	opts := []func(*netconf.Client){
 		netconf.Username(username),
 		netconf.Password(password),
@@ -513,11 +513,11 @@ func (p *IosxeProvider) Configure(ctx context.Context, req provider.ConfigureReq
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Unable to create NETCONF client",
-			"Unable to create NETCONF client:\n\n"+err.Error(),
+			helpers.FormatNetconfError(err),
 		)
 		return
 	}
-	data.Devices[""] = &IosxeProviderDataDevice{NetconfClient: c, ReuseConnection: reuseConnection, AutoCommit: autoCommit, Managed: true}
+	data.Devices[""] = &IosxeProviderDataDevice{NetconfClient: helpers.NewNetconfClient(c), ReuseConnection: reuseConnection, AutoCommit: autoCommit, Managed: true}
 
 	for _, device := range config.Devices {
 		var managed bool
@@ -539,8 +539,6 @@ func (p *IosxeProvider) Configure(ctx context.Context, req provider.ConfigureReq
 
 		// Parse host:port - go-netconf requires port to be set separately via Port() option
 		devNetconfHost, devNetconfPort := parseHostPort(deviceHost, 830)
-		deviceID := device.Name.ValueString()
-		devLogger := helpers.NewTflogAdapter(deviceID)
 		devOpts := []func(*netconf.Client){
 			netconf.Username(username),
 			netconf.Password(password),
@@ -548,7 +546,7 @@ func (p *IosxeProvider) Configure(ctx context.Context, req provider.ConfigureReq
 			netconf.AttemptTimeout(time.Duration(attemptTimeout) * time.Second),
 			netconf.TotalTimeout(time.Duration(totalTimeout) * time.Second),
 			netconf.LockReleaseTimeout(time.Duration(lockReleaseTimeout) * time.Second),
-			netconf.WithLogger(devLogger),
+			netconf.WithLogger(logger),
 		}
 		if devNetconfPort != 830 {
 			devOpts = append(devOpts, netconf.Port(devNetconfPort))
@@ -560,11 +558,11 @@ func (p *IosxeProvider) Configure(ctx context.Context, req provider.ConfigureReq
 		if devErr != nil {
 			resp.Diagnostics.AddError(
 				"Unable to create NETCONF client",
-				fmt.Sprintf("Unable to create NETCONF client for device '%s':\n\n%s", device.Name.ValueString(), devErr.Error()),
+				helpers.FormatNetconfError(devErr),
 			)
 			return
 		}
-		data.Devices[device.Name.ValueString()] = &IosxeProviderDataDevice{NetconfClient: devClient, ReuseConnection: reuseConnection, AutoCommit: autoCommit, Managed: managed}
+		data.Devices[device.Name.ValueString()] = &IosxeProviderDataDevice{NetconfClient: helpers.NewNetconfClient(devClient), ReuseConnection: reuseConnection, AutoCommit: autoCommit, Managed: managed}
 	}
 
 	resp.DataSourceData = &data

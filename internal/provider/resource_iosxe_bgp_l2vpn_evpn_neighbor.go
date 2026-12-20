@@ -181,7 +181,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Create(ctx context.Context, req resource.
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -215,7 +215,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Create(ctx context.Context, req resource.
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -237,7 +237,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -261,7 +261,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_bgp_l2vpn_evpn_neighbor: %s", err))
 			return
 		}
 
@@ -274,11 +274,11 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 				altState.Asn = types.StringValue(alt)
 				altRes, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(altState.getXPath()))
 				if err != nil {
-					resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", altState.getPath(), err))
+					resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_bgp_l2vpn_evpn_neighbor: %s", err))
 					return
 				}
 				if !helpers.IsGetConfigResponseEmpty(&altRes) {
-					tflog.Debug(ctx, fmt.Sprintf("%s: Found under alternate AS notation %s", state.Id.ValueString(), alt))
+					tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Found under alternate AS notation")
 					state.Asn = altState.Asn
 					state.Id = types.StringValue(state.getPath())
 					res = altRes
@@ -287,7 +287,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 		}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -300,7 +300,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -315,7 +315,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Read(ctx context.Context, req resource.Re
 func (r *BGPL2VPNEVPNNeighborResource) resolveAsnKey(ctx context.Context, device *IosxeProviderDataDevice, data BGPL2VPNEVPNNeighbor) (BGPL2VPNEVPNNeighbor, error) {
 	res, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(data.getXPath()))
 	if err != nil {
-		return data, fmt.Errorf("failed to retrieve object (%s), got error: %s", data.getPath(), err)
+		return data, fmt.Errorf("failed to retrieve object for iosxe_bgp_l2vpn_evpn_neighbor: %s", err)
 	}
 	if !helpers.IsGetConfigResponseEmpty(&res) {
 		return data, nil
@@ -328,12 +328,12 @@ func (r *BGPL2VPNEVPNNeighborResource) resolveAsnKey(ctx context.Context, device
 	altData.Asn = types.StringValue(alt)
 	altRes, err := device.NetconfClient.GetConfig(ctx, "running", helpers.GetXpathFilter(altData.getXPath()))
 	if err != nil {
-		return data, fmt.Errorf("failed to retrieve object (%s), got error: %s", altData.getPath(), err)
+		return data, fmt.Errorf("failed to retrieve object for iosxe_bgp_l2vpn_evpn_neighbor: %s", err)
 	}
 	if helpers.IsGetConfigResponseEmpty(&altRes) {
 		return data, nil
 	}
-	tflog.Debug(ctx, fmt.Sprintf("%s: Device stores the AS key as %s", data.getPath(), alt))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Device uses alternate AS notation")
 	return altData, nil
 }
 
@@ -365,7 +365,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Update(ctx context.Context, req resource.
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -398,7 +398,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Update(ctx context.Context, req resource.
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -418,7 +418,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Delete(ctx context.Context, req resource.
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -465,7 +465,7 @@ func (r *BGPL2VPNEVPNNeighborResource) Delete(ctx context.Context, req resource.
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_bgp_l2vpn_evpn_neighbor: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -483,7 +483,7 @@ func (r *BGPL2VPNEVPNNeighborResource) ImportState(ctx context.Context, req reso
 		expectedIdentifier += " or '<asn>,<ip>,<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

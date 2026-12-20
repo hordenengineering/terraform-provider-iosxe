@@ -16,7 +16,28 @@ The IOSXE provider uses **NETCONF** (SSH-based) for device communication.
 - **Transactional Commits**: Stage multiple configuration changes in the candidate datastore and commit them atomically
 - **Connection Reuse**: Keep SSH connections open between operations for improved performance
 - **Standardized Protocol**: Industry-standard NETCONF protocol (RFC 6241) over SSH
-- **Better Error Handling**: More detailed error messages and validation
+- **Error reporting** includes recognized NETCONF error classifications when available.
+
+## Logging and diagnostics
+
+The provider omits NETCONF request and response XML from its logs, including at DEBUG and TRACE.
+This applies to reads, writes and failed operations. Regular sensitive values, write-only values
+and list keys can appear anywhere in a payload, including in unfamiliar XML elements or attributes.
+There is no provider option to enable raw RPC logging.
+
+When available, provider logs retain the operation, datastore, result, retry counts and timing.
+Provider error diagnostics can include recognized NETCONF error types, tags and severities.
+The provider omits device messages, command echoes, error paths and additional error information.
+Unrecognized failures may have only a generic description. Use the resource type, operation and
+approximate time to correlate a failure with separately secured device diagnostics.
+
+The NETCONF client can still construct XML log messages internally. Its built-in redaction has
+limited coverage, so the provider discards those messages at its logging adapter. This filtering
+does not change the XML exchanged with the device or what Terraform stores in state.
+Terraform Core, framework validation, other applications and devices can produce separate
+diagnostics outside this filter. In particular, the Terraform plugin SDK can write raw
+configuration to disk when `TF_LOG_SDK_PROTO_DATA_DIR` is set. These files can contain
+write-only inputs. Treat diagnostic files, state and plans as sensitive and review them before sharing.
 
 ## Device Configuration
 

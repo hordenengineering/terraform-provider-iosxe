@@ -293,7 +293,7 @@ func (r *CryptoIKEv2ProfileResource) Create(ctx context.Context, req resource.Cr
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -319,7 +319,7 @@ func (r *CryptoIKEv2ProfileResource) Create(ctx context.Context, req resource.Cr
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -341,7 +341,7 @@ func (r *CryptoIKEv2ProfileResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -365,12 +365,12 @@ func (r *CryptoIKEv2ProfileResource) Read(ctx context.Context, req resource.Read
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve object for iosxe_crypto_ikev2_profile: %s", err))
 			return
 		}
 
 		if helpers.IsGetConfigResponseEmpty(&res) && helpers.IsListPath(state.getXPath()) {
-			tflog.Debug(ctx, fmt.Sprintf("%s: Resource does not exist", state.Id.ValueString()))
+			tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Resource does not exist")
 			resp.State.RemoveResource(ctx)
 			return
 		}
@@ -383,7 +383,7 @@ func (r *CryptoIKEv2ProfileResource) Read(ctx context.Context, req resource.Read
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -419,7 +419,7 @@ func (r *CryptoIKEv2ProfileResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -444,7 +444,7 @@ func (r *CryptoIKEv2ProfileResource) Update(ctx context.Context, req resource.Up
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -464,7 +464,7 @@ func (r *CryptoIKEv2ProfileResource) Delete(ctx context.Context, req resource.De
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -505,7 +505,7 @@ func (r *CryptoIKEv2ProfileResource) Delete(ctx context.Context, req resource.De
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_crypto_ikev2_profile: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -523,7 +523,7 @@ func (r *CryptoIKEv2ProfileResource) ImportState(ctx context.Context, req resour
 		expectedIdentifier += " or '<name>,<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}

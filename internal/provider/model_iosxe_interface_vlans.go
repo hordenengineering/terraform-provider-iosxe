@@ -266,7 +266,7 @@ func (data InterfaceVLANs) toBodyXML(ctx context.Context, config InterfaceVLANs)
 	}
 	bodyString, err := body.String()
 	if err != nil {
-		tflog.Error(ctx, fmt.Sprintf("Error converting body to string: %s", err))
+		tflog.Error(ctx, "Failed to build NETCONF configuration")
 	}
 	return bodyString
 }

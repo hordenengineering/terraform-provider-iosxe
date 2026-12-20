@@ -22,7 +22,6 @@ package provider
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
 	"context"
-	"fmt"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -102,7 +101,7 @@ func (data MPLS) toBodyXML(ctx context.Context, config MPLS) string {
 	body := data.addToBodyXML(ctx, config, netconf.Body{})
 	bodyString, err := body.String()
 	if err != nil {
-		tflog.Error(ctx, fmt.Sprintf("Error converting body to string: %s", err))
+		tflog.Error(ctx, "Failed to build NETCONF configuration")
 	}
 	return bodyString
 }

@@ -157,7 +157,7 @@ func (r *YangResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create", plan.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Create")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -186,7 +186,7 @@ func (r *YangResource) Create(ctx context.Context, req resource.CreateRequest, r
 		plan.Attributes = types.MapNull(types.StringType)
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -202,7 +202,7 @@ func (r *YangResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -228,7 +228,7 @@ func (r *YangResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		state.fromBodyXML(ctx, res.Res)
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully", state.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Read finished successfully")
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -251,7 +251,7 @@ func (r *YangResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Update")
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -279,7 +279,7 @@ func (r *YangResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		plan.Attributes = types.MapNull(types.StringType)
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -295,7 +295,7 @@ func (r *YangResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete", state.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Delete")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -319,7 +319,7 @@ func (r *YangResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Path.ValueString()))
+	tflog.Debug(ctx, "iosxe_yang: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -327,10 +327,10 @@ func (r *YangResource) Delete(ctx context.Context, req resource.DeleteRequest, r
 func (r *YangResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Import", req.ID))
+	tflog.Debug(ctx, "iosxe_yang: Beginning Import")
 
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("path"), req.ID)...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), req.ID)...)
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Import finished successfully", req.ID))
+	tflog.Debug(ctx, "iosxe_yang: Import finished successfully")
 }

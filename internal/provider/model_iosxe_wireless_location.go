@@ -22,7 +22,6 @@ package provider
 // Section below is generated&owned by "gen/generator.go". //template:begin imports
 import (
 	"context"
-	"fmt"
 	"strconv"
 
 	"github.com/CiscoDevNet/terraform-provider-iosxe/internal/provider/helpers"
@@ -80,7 +79,7 @@ func (data WirelessLocation) toBodyXML(ctx context.Context, config WirelessLocat
 	body := data.addToBodyXML(ctx, config, netconf.Body{})
 	bodyString, err := body.String()
 	if err != nil {
-		tflog.Error(ctx, fmt.Sprintf("Error converting body to string: %s", err))
+		tflog.Error(ctx, "Failed to build NETCONF configuration")
 	}
 	return bodyString
 }

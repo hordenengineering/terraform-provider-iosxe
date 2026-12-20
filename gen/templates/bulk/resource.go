@@ -288,7 +288,7 @@ func (r *{{$bulk}}Resource) Create(ctx context.Context, req resource.CreateReque
 	}
 	{{- end}}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Create of %d items", plan.getPath(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_{{snakeCase .BulkName}}: Beginning Create of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -314,7 +314,7 @@ func (r *{{$bulk}}Resource) Create(ctx context.Context, req resource.CreateReque
 
 	plan.Id = types.StringValue(plan.getPath())
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Create finished successfully", plan.getPath()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .BulkName}}: Create finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -343,7 +343,7 @@ func (r *{{$bulk}}Resource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Read", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .BulkName}}: Beginning Read")
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -368,7 +368,7 @@ func (r *{{$bulk}}Resource) Read(ctx context.Context, req resource.ReadRequest, 
 		filter := helpers.GetXpathFilter(state.getXPath())
 		res, err := device.NetconfClient.GetConfig(ctx, "running", filter)
 		if err != nil {
-			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects (%s), got error: %s", state.getPath(), err))
+			resp.Diagnostics.AddError("Client Error", fmt.Sprintf("Failed to retrieve objects for iosxe_{{snakeCase .BulkName}}: %s", err))
 			return
 		}
 
@@ -380,7 +380,7 @@ func (r *{{$bulk}}Resource) Read(ctx context.Context, req resource.ReadRequest, 
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Read finished successfully, %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_{{snakeCase .BulkName}}: Read finished successfully, %d items", len(state.Items)))
 
 	diags = resp.State.Set(ctx, &state)
 	resp.Diagnostics.Append(diags...)
@@ -431,7 +431,7 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 	}
 	{{- end}}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update of %d items", plan.Id.ValueString(), len(plan.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_{{snakeCase .BulkName}}: Beginning Update of %d items", len(plan.Items)))
 
 	device, ok := r.data.Devices[plan.Device.ValueString()]
 	if !ok {
@@ -458,7 +458,7 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Update finished successfully", plan.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .BulkName}}: Update finished successfully")
 
 	diags = resp.State.Set(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
@@ -492,7 +492,7 @@ func (r *{{$bulk}}Resource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Delete of %d items", state.Id.ValueString(), len(state.Items)))
+	tflog.Debug(ctx, fmt.Sprintf("iosxe_{{snakeCase .BulkName}}: Beginning Delete of %d items", len(state.Items)))
 
 	device, ok := r.data.Devices[state.Device.ValueString()]
 	if !ok {
@@ -534,7 +534,7 @@ func (r *{{$bulk}}Resource) Delete(ctx context.Context, req resource.DeleteReque
 		}
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("%s: Delete finished successfully", state.Id.ValueString()))
+	tflog.Debug(ctx, "iosxe_{{snakeCase .BulkName}}: Delete finished successfully")
 
 	resp.State.RemoveResource(ctx)
 }
@@ -552,7 +552,7 @@ func (r *{{$bulk}}Resource) ImportState(ctx context.Context, req resource.Import
 		expectedIdentifier += " or '{{range $i, $e := (bulkParentAttributes .)}}{{if $i}},{{end}}<{{.TfName}}>{{end}}{{if bulkParentAttributes .}},{{end}}<device>'"
 		resp.Diagnostics.AddError(
 			"Unexpected Import Identifier",
-			fmt.Sprintf("%s. Got: %q", expectedIdentifier, req.ID),
+			expectedIdentifier,
 		)
 		return
 	}
