@@ -300,6 +300,7 @@ func (r *UsernameResource) Update(ctx context.Context, req resource.UpdateReques
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}

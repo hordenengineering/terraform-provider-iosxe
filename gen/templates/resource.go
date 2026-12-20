@@ -633,9 +633,28 @@ func (r *{{camelCase .Name}}Resource) Update(ctx context.Context, req resource.U
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	{{- if hasSensitiveAttr .Attributes}}
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	{{- end}}
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	{{- range $parent := .Attributes}}
+	{{- range $list := $parent.SensitiveChildLists $.Attributes}}
+	if !plan.{{toGoName $parent.TfName}}.IsNull() && !plan.{{toGoName $parent.TfName}}.IsUnknown() && !plan.{{toGoName $parent.TfName}}.ValueBool() {
+		for _, item := range config.{{toGoName $list.TfName}} {
+			{{- range $list.Attributes}}
+			{{- if and .Sensitive (eq .Type "String")}}
+			if !item.{{toGoName .TfName}}.IsNull() || !item.{{toGoName .TfName}}WO.IsNull() {
+				resp.Diagnostics.AddAttributeError(path.Root("{{$parent.TfName}}"), "Conflicting configuration", "Cannot disable {{$parent.TfName}} while configuring {{.TfName}} or {{.TfName}}_wo in {{$list.TfName}}.")
+				return
+			}
+			{{- end}}
+			{{- end}}
+		}
+	}
+	{{- end}}
+	{{- end}}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))
 

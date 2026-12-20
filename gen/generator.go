@@ -469,6 +469,37 @@ func GetDeletePath(attribute YamlConfigAttribute) string {
 	return path
 }
 
+// SensitiveSiblings identifies the secret leaves that share an optional selector's
+// delete_parent target. Explicit delete_path overrides retain their own semantics.
+func (a YamlConfigAttribute) SensitiveSiblings(attributes []YamlConfigAttribute) []string {
+	if !a.DeleteParent || a.DeletePath != "" || !a.WriteOnly || a.Sensitive || a.Mandatory {
+		return nil
+	}
+	var paths []string
+	for _, sibling := range attributes {
+		if sibling.Sensitive && sibling.Type == "String" && !sibling.Id && !sibling.Reference &&
+			path.Dir(sibling.XPath) == GetDeletePath(a) {
+			paths = append(paths, sibling.XPath)
+		}
+	}
+	return paths
+}
+
+// SensitiveChildLists finds lists beneath a presence container whose switch and
+// children are separate Terraform attributes.
+func (a YamlConfigAttribute) SensitiveChildLists(attributes []YamlConfigAttribute) []YamlConfigAttribute {
+	if a.TypeYangBool != "presence" {
+		return nil
+	}
+	var lists []YamlConfigAttribute
+	for _, child := range attributes {
+		if child.Type == "List" && strings.HasPrefix(child.XPath, a.XPath+"/") && HasSensitiveAttr(child.Attributes) {
+			lists = append(lists, child)
+		}
+	}
+	return lists
+}
+
 func ReverseAttributes(attributes []YamlConfigAttribute) []YamlConfigAttribute {
 	reversed := make([]YamlConfigAttribute, len(attributes))
 	for i, v := range attributes {

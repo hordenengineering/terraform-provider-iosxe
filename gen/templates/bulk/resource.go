@@ -386,6 +386,9 @@ func (r *{{$bulk}}Resource) Update(ctx context.Context, req resource.UpdateReque
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	{{- if hasSensitiveAttr .Attributes}}
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
+	{{- end}}
 	if resp.Diagnostics.HasError() {
 		return
 	}

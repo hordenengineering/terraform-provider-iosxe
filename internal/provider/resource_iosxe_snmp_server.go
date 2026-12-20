@@ -1610,6 +1610,7 @@ func (r *SNMPServerResource) Update(ctx context.Context, req resource.UpdateRequ
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}

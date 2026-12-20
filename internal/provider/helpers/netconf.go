@@ -1754,6 +1754,18 @@ func BodyHasXPath(body, xPath string) bool {
 	return GetFromXPath(xmldot.Result{Type: xmldot.Element, Raw: body}, xPath).Exists()
 }
 
+// BodyHasListChild checks every outgoing entry before removing a presence
+// container. An unkeyed lookup through the list only examines the first entry.
+func BodyHasListChild(body, listPath, childPath string) bool {
+	entries := GetFromXPath(xmldot.Result{Type: xmldot.Element, Raw: body}, listPath)
+	for _, entry := range entries.Array() {
+		if GetFromXPath(entry, childPath).Exists() {
+			return true
+		}
+	}
+	return false
+}
+
 // SetFromXPath creates all elements in an XPath, including keys and namespaces,
 // and optionally sets a value at the final path location.
 // Supports single and composite keys:

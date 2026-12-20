@@ -871,7 +871,11 @@ func (data *BGPNeighbor) addDeletedItemsXML(ctx context.Context, state BGPNeighb
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
 	}
 	if !state.PasswordType.IsNull() && data.PasswordType.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
+		if helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password/enctype")
+		} else {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
+		}
 	}
 	if !state.LogNeighborChanges.IsNull() && data.LogNeighborChanges.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/log-neighbor-changes")

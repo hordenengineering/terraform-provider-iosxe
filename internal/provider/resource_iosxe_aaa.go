@@ -446,8 +446,17 @@ func (r *AAAResource) Update(ctx context.Context, req resource.UpdateRequest, re
 	// Read config
 	diags = req.Config.Get(ctx, &config)
 	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(helpers.ValidateWriteOnlyUpdate(ctx, req.Config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+	if !plan.ServerRadiusDynamicAuthor.IsNull() && !plan.ServerRadiusDynamicAuthor.IsUnknown() && !plan.ServerRadiusDynamicAuthor.ValueBool() {
+		for _, item := range config.ServerRadiusDynamicAuthorClients {
+			if !item.ServerKey.IsNull() || !item.ServerKeyWO.IsNull() {
+				resp.Diagnostics.AddAttributeError(path.Root("server_radius_dynamic_author"), "Conflicting configuration", "Cannot disable server_radius_dynamic_author while configuring server_key or server_key_wo in server_radius_dynamic_author_clients.")
+				return
+			}
+		}
 	}
 
 	tflog.Debug(ctx, fmt.Sprintf("%s: Beginning Update", plan.Id.ValueString()))

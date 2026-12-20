@@ -368,7 +368,11 @@ func (data *RadiusData) fromBodyXML(ctx context.Context, res xmldot.Result) {
 func (data *Radius) addDeletedItemsXML(ctx context.Context, state Radius, body string) string {
 	b := netconf.NewBody(body)
 	if !state.PacKeyEncryption.IsNull() && data.PacKeyEncryption.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key")
+		if helpers.BodyHasXPath(body, state.getXPath()+"/pac/key/key") {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key/encryption")
+		} else {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key")
+		}
 	}
 	if !state.PacKey.IsNull() && data.PacKey.IsNull() && !helpers.BodyHasXPath(body, state.getXPath()+"/pac/key/key") {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/pac/key")

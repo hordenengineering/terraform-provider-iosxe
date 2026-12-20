@@ -1118,8 +1118,21 @@ func (data *{{camelCase .Name}}) addDeletedItemsXML(ctx context.Context, state {
 		b = helpers.RemoveFromXPathMulti(b, removePaths)
 	}
 	{{- else if and (not .Reference) (not .Id) (ne .Type "List") (ne .Type "Set") (not .NoDelete)}}
-	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, state.getXPath()+"/{{.XPath}}"){{end}} {
+	if !state.{{toGoName .TfName}}.IsNull() && data.{{toGoName .TfName}}.IsNull(){{if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasXPath(body, state.getXPath()+"/{{.XPath}}"){{end}}
+		{{- range $list := .SensitiveChildLists $.Attributes}}
+		{{- range $list.Attributes}}
+		{{- if and .Sensitive (eq .Type "String")}} && !helpers.BodyHasListChild(body, state.getXPath()+"/{{$list.XPath}}", "{{.XPath}}"){{end}}
+		{{- end}}
+		{{- end}} {
+		{{- if $siblings := .SensitiveSiblings $.Attributes}}
+		if {{range $i, $xpath := $siblings}}{{if $i}} || {{end}}helpers.BodyHasXPath(body, state.getXPath()+"/{{$xpath}}"){{end}} {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{.XPath}}")
+		} else {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{getDeletePath .}}")
+		}
+		{{- else}}
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/{{getDeletePath .}}")
+		{{- end}}
 	}
 	{{- else if or (eq .Type "List") (eq .Type "Set")}}
 	{{- $xpath := .XPath}}

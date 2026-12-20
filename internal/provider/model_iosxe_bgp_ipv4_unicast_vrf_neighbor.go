@@ -1128,7 +1128,11 @@ func (data *BGPIPv4UnicastVRFNeighbor) addDeletedItemsXML(ctx context.Context, s
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
 	}
 	if !state.PasswordType.IsNull() && data.PasswordType.IsNull() {
-		b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
+		if helpers.BodyHasXPath(body, state.getXPath()+"/password/text") {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password/enctype")
+		} else {
+			b = helpers.RemoveFromXPath(b, state.getXPath()+"/password")
+		}
 	}
 	if !state.LogNeighborChangesDisable.IsNull() && data.LogNeighborChangesDisable.IsNull() {
 		b = helpers.RemoveFromXPath(b, state.getXPath()+"/log-neighbor-changes/disable")
